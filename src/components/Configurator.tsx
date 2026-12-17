@@ -1535,7 +1535,16 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
           }
         />
 
-        <StreamerbotToast sbConnected={sbConnected} />
+        <div className="toast-stack">
+          <StreamerbotToast sbConnected={sbConnected} />
+          {settings.showTikTok && settings.tikfinityDirect && (
+            <StreamerbotToast
+              sbConnected={tikfinityConnected}
+              serviceName="TikFinity"
+              errorText="Error connecting to TikFinity."
+            />
+          )}
+        </div>
       </main>
 
       {importOpen && (

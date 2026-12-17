@@ -9,7 +9,8 @@ import { useChatFeed } from './hooks/useChatFeed';
 const STORAGE_KEY = 'saburyochat_settings_v1';
 
 const WidgetOnlyView: React.FC<{ settings: ChatSettings }> = ({ settings }) => {
-  const { items, stats, sbConnected, pushItem, removeItem } = useChatFeed(settings);
+  const { items, stats, sbConnected, tikfinityConnected, pushItem, removeItem } =
+    useChatFeed(settings);
 
   return (
     <>
@@ -29,7 +30,16 @@ const WidgetOnlyView: React.FC<{ settings: ChatSettings }> = ({ settings }) => {
           })
         }
       />
-      <StreamerbotToast sbConnected={sbConnected} />
+      <div className="toast-stack">
+        <StreamerbotToast sbConnected={sbConnected} />
+        {settings.showTikTok && settings.tikfinityDirect && (
+          <StreamerbotToast
+            sbConnected={tikfinityConnected}
+            serviceName="TikFinity"
+            errorText="Error connecting to TikFinity."
+          />
+        )}
+      </div>
     </>
   );
 };

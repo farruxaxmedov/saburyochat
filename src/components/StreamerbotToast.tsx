@@ -3,9 +3,15 @@ import { Ban, AlertTriangle, CheckCircle2, X } from 'lucide-react';
 
 interface Props {
   sbConnected: boolean;
+  serviceName?: string;
+  errorText?: string;
 }
 
-export const StreamerbotToast: React.FC<Props> = ({ sbConnected }) => {
+export const StreamerbotToast: React.FC<Props> = ({
+  sbConnected,
+  serviceName = 'Streamer.bot',
+  errorText = 'Error connecting to Streamer.bot.',
+}) => {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -36,11 +42,9 @@ export const StreamerbotToast: React.FC<Props> = ({ sbConnected }) => {
           ) : (
             <AlertTriangle size={15} className="sb-toast-warn" />
           )}
-          <strong>Streamer.bot</strong>
+          <strong>{serviceName}</strong>
         </div>
-        {!sbConnected && (
-          <div className="sb-toast-desc">Error connecting to Streamer.bot.</div>
-        )}
+        {!sbConnected && <div className="sb-toast-desc">{errorText}</div>}
       </div>
 
       <button
