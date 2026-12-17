@@ -138,7 +138,7 @@ export const DEFAULT_SETTINGS: ChatSettings = {
   speakerEventRead: false,
   speakerVoiceAlias: '',
   speakerChatTemplate: '{user} said {message}',
-  demoMode: true,
+  demoMode: false,
   lang: 'en',
   scrollbar: false,
   playSound: false,
