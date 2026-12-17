@@ -1161,3 +1161,76 @@ details[open] .chev {
   overflow: hidden;
   animation: powerupShimmer 2s ease-in-out infinite;
 }
+
+/* Streamer.bot Connection Error Toast */
+.sb-error-toast {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 310px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(24, 24, 27, 0.96);
+  border: 1px solid #ef4444;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 12px rgba(239, 68, 68, 0.2);
+  overflow: hidden;
+}
+
+.sb-error-toast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 35%;
+  background: #ef4444;
+}
+
+.sb-toast-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.sb-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.sb-toast-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #f3f4f6;
+}
+
+.sb-toast-warn {
+  color: #f59e0b;
+}
+
+.sb-toast-desc {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.sb-toast-close {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+}
+
+.sb-toast-close:hover {
+  color: #ffffff;
+}
