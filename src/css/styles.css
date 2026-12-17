@@ -1162,6 +1162,26 @@ details[open] .chev {
   animation: powerupShimmer 2s ease-in-out infinite;
 }
 
+@keyframes sbToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes sbToastProgress {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
 /* Streamer.bot Connection Error Toast */
 .sb-error-toast {
   position: absolute;
@@ -1179,6 +1199,7 @@ details[open] .chev {
   border: 1px solid #ef4444;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 12px rgba(239, 68, 68, 0.2);
   overflow: hidden;
+  animation: sbToastIn 0.25s ease-out;
 }
 
 .sb-error-toast::after {
@@ -1187,8 +1208,9 @@ details[open] .chev {
   left: 0;
   bottom: 0;
   height: 3px;
-  width: 35%;
+  width: 100%;
   background: #ef4444;
+  animation: sbToastProgress 5s linear forwards;
 }
 
 .sb-toast-icon {

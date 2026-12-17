@@ -71,6 +71,15 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
   const [copied, setCopied] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [sbErrorDismissed, setSbErrorDismissed] = useState(false);
+
+  React.useEffect(() => {
+    if (sbConnected) {
+      setSbErrorDismissed(false);
+      return;
+    }
+    const timer = setTimeout(() => setSbErrorDismissed(true), 5000);
+    return () => clearTimeout(timer);
+  }, [sbConnected]);
   const [importText, setImportText] = useState('');
   const [availableFonts, setAvailableFonts] = useState<string[]>([
     'DM Sans',
