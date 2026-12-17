@@ -1192,8 +1192,8 @@ details[open] .chev {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-width: 400px;
-  padding: 18px 22px;
+  min-width: 340px;
+  padding: 24px 18px;
   border-radius: 10px;
   background: rgba(24, 24, 27, 0.96);
   overflow: hidden;
