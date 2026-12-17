@@ -26,22 +26,22 @@ Before you begin, make sure you have the following tools installed and running *
 > To display tips and donations from **StreamElements** or **Streamlabs**, link those services to your Streamer.bot account using the tutorial links inside each platform's section in the [Configurator](https://farruxaxmedov.github.io/saburyochat/).
 >
 > 
-🔊 Voice & TTS Setup (Speaker.bot)
+## 🔊 Setting TTS with Speaker.bot
 
-Want SaburyoChat to read incoming messages and events out loud? Connect Speaker.bot in a few quick steps:
+Want SaburyoChat to read incoming messages and events out loud? Connect **Speaker.bot** in a few quick steps:
 
-Enable WebSocket Server
-In Speaker.bot, open Settings → WebSocket Server, click Start Server, and check Auto-Start so it launches automatically next time.
-Enter Connection Details
-Copy the IP and Port from Speaker.bot into the Speaker.bot section in SaburyoChat.
-Configure a Speech Engine
-Go to Settings → Speech Engine in Speaker.bot and add your preferred TTS provider (Windows Sapi5 works out of the box).
-Create a Voice Alias
-Open Settings → Voice Aliases, enter a name for your voice, and click Add.
-Assign a Voice
-Select the newly created alias in the left panel, pick your desired voice under Speak! (for example, Microsoft Zira Desktop on Sapi5), and click Add.
-Link the Alias
-Type that exact alias name into the Voice Alias field in SaburyoChat, enable Chat Read / Events Read, and you're ready to go!
+1. **Enable WebSocket Server**  
+   In Speaker.bot, open `Settings → WebSocket Server`, click **Start Server**, and check **Auto-Start** so it launches automatically next time.
+2. **Enter Connection Details**  
+   Copy the **IP** and **Port** from Speaker.bot into the **Speaker.bot** section in SaburyoChat.
+3. **Configure a Speech Engine**  
+   Go to `Settings → Speech Engine` in Speaker.bot and add your preferred TTS provider (Windows `Sapi5` works out of the box).
+4. **Create a Voice Alias**  
+   Open `Settings → Voice Aliases`, enter a name for your voice, and click **Add**.
+5. **Assign a Voice**  
+   Select the newly created alias in the left panel, pick your desired voice under **Speak!** (for example, *Microsoft Zira Desktop* on Sapi5), and click **Add**.
+6. **Link the Alias**  
+   Type that exact alias name into the **Voice Alias** field in SaburyoChat, enable **Chat Read** / **Events Read**, and you're ready to go!
 
 ## 💬 Replying to TikTok Chat
 
