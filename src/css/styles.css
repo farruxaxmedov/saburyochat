@@ -1185,16 +1185,16 @@ details[open] .chev {
 /* Streamer.bot Connection Toast */
 .sb-toast {
   position: absolute;
-  bottom: 24px;
+  bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-width: 345px;
-  padding: 15px 18px;
-  border-radius: 9px;
+  gap: 16px;
+  min-width: 400px;
+  padding: 18px 22px;
+  border-radius: 10px;
   background: rgba(24, 24, 27, 0.96);
   overflow: hidden;
   animation: sbToastIn 0.25s ease-out;
@@ -1248,8 +1248,8 @@ details[open] .chev {
 .sb-toast-title {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 14.5px;
+  gap: 8px;
+  font-size: 16.5px;
   color: #f3f4f6;
 }
 
@@ -1258,7 +1258,7 @@ details[open] .chev {
 }
 
 .sb-toast-desc {
-  font-size: 13px;
+  font-size: 14px;
   color: #9ca3af;
 }
 
