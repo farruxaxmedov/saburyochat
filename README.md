@@ -26,3 +26,107 @@ Before you begin, make sure you have the following tools installed and running *
 > To display tips and donations from **StreamElements** or **Streamlabs**, link those services to your Streamer.bot account using the tutorial links inside each platform's section in the [Configurator](https://farruxaxmedov.github.io/saburyochat/).
 >
 > 
+🔊 Voice & TTS Setup (Speaker.bot)
+
+Want SaburyoChat to read incoming messages and events out loud? Connect Speaker.bot in a few quick steps:
+
+Enable WebSocket Server
+In Speaker.bot, open Settings → WebSocket Server, click Start Server, and check Auto-Start so it launches automatically next time.
+Enter Connection Details
+Copy the IP and Port from Speaker.bot into the Speaker.bot section in SaburyoChat.
+Configure a Speech Engine
+Go to Settings → Speech Engine in Speaker.bot and add your preferred TTS provider (Windows Sapi5 works out of the box).
+Create a Voice Alias
+Open Settings → Voice Aliases, enter a name for your voice, and click Add.
+Assign a Voice
+Select the newly created alias in the left panel, pick your desired voice under Speak! (for example, Microsoft Zira Desktop on Sapi5), and click Add.
+Link the Alias
+Type that exact alias name into the Voice Alias field in SaburyoChat, enable Chat Read / Events Read, and you're ready to go!
+
+## 💬 Replying to TikTok Chat
+
+To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, link TikFinity to Streamer.bot:
+
+1. **Sign In to TikTok**  
+   Open **TikFinity**, go to `Setup → TikTok Login`, and click **Login to TikTok** if your account isn't connected yet.
+2. **Connect to Streamer.bot**  
+   Navigate to `Setup → Streamer.Bot Connection`, enter the **Address** (`127.0.0.1`) and **Port** (`8080`) of your Streamer.bot WebSocket server, and click **Test Connection**.
+
+<img width="835" height="396" alt="image" src="https://github.com/user-attachments/assets/8c84ee0f-8ace-4c2a-aa84-5fda26adb601" />
+3. **Allow Outgoing Messages**  
+   Go to `Chatbot → Streamer.Bot Messages` in TikFinity and check **Allow Streamer.Bot to push messages to TikFinity**.
+
+   <img width="833" height="203" alt="image" src="https://github.com/user-attachments/assets/099657ce-ec45-4eef-a996-856925bf703d" />
+
+   💻 Commands supported by the Chat Field
+Commands for Twitch
+
+/me (message)
+/clip
+/announce (message)
+/announceblue (message)
+/announcegreen (message)
+/announceorange (message)
+/announcepurple (message)
+/clear
+/slow (duration in seconds)
+/slowoff
+/emoteonly
+/emoteonlyoff
+/subscribers
+/subscribersoff
+/commercial (duration in seconds)
+/timeout (user) (duration) (reason)
+/untimeout (user)
+/ban (user) (reason)
+/unban (user)
+/mod (user)
+/unmod (user)
+/vip (user)
+/unvip (user)
+/shoutout (user)
+/raid (user)
+/unraid
+/settitle (stream title)
+/setgame (game name)
+Commands for YouTube
+
+/yt/title (stream title)
+/yt/timeout (userID) (duration in seconds)
+/yt/ban (userID)
+Commands for Kick
+
+/kick/title (stream title)
+/kick/category (stream category title)
+/kick/timeout (user) (duration in seconds)
+/kick/untimeout (user)
+/kick/ban (user) (reason)
+/kick/unban (user)
+TikTok
+
+TikTok commands are not supported.
+
+❓ Frequently Asked Questions
+
+Can I use SaburyoChat just to read my chat?
+Yes! You can open the generated URL in any web browser, add it as a transparent Browser Source overlay on your stream, or dock it inside OBS using Custom Browser Docks.
+
+Why aren't YouTube Members-Only emotes showing up automatically?
+YouTube's API does not pass membership emotes to Streamer.bot. To use them, add your emote codes and image URLs manually under the Members Only Emotes section in the YouTube settings panel.
+
+Can I choose specific events for TTS (Speaker.bot)?
+SaburyoChat lets you toggle Chat Read and Events Read independently (or enable both), rather than filtering individual event types.
+
+TikTok messages or gifts stopped appearing — what should I check?
+Make sure TikFinity Desktop App is running on the same PC, logged in to your TikTok account, and that your stream is currently live.
+
+My Twitch viewer count isn't updating.
+Occasionally Streamer.bot stops relaying viewer count updates. Restarting Streamer.bot usually fixes this right away.
+
+Kick events are delayed or missing.
+During peak hours, Kick's API can take up to 30–60 seconds to relay events to Streamer.bot. This is a limitation on Kick's side rather than SaburyoChat.
+
+Can I customize the look beyond the built-in skins?
+Yes! You can override any styles using the Custom CSS field in your OBS Browser Source properties. (Note: custom code modifications are not officially supported.)
+
+   
