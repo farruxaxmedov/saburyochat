@@ -59,53 +59,40 @@ To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, lin
 
 <img width="833" height="203" alt="image" src="https://github.com/user-attachments/assets/099657ce-ec45-4eef-a996-856925bf703d" />
 
-   💻 Commands supported by the Chat Field
-Commands for Twitch
+   ## 💻 Chat Field Commands
 
-/me (message)
-/clip
-/announce (message)
-/announceblue (message)
-/announcegreen (message)
-/announceorange (message)
-/announcepurple (message)
-/clear
-/slow (duration in seconds)
-/slowoff
-/emoteonly
-/emoteonlyoff
-/subscribers
-/subscribersoff
-/commercial (duration in seconds)
-/timeout (user) (duration) (reason)
-/untimeout (user)
-/ban (user) (reason)
-/unban (user)
-/mod (user)
-/unmod (user)
-/vip (user)
-/unvip (user)
-/shoutout (user)
-/raid (user)
-/unraid
-/settitle (stream title)
-/setgame (game name)
-Commands for YouTube
+When **Chat Field** is enabled in Global Settings, you can run moderation and stream commands directly from the input box:
 
-/yt/title (stream title)
-/yt/timeout (userID) (duration in seconds)
-/yt/ban (userID)
-Commands for Kick
+### Twitch
+- `/me <message>` — Send an action message
+- `/clip` — Create a stream clip
+- `/announce <message>` — Send an announcement (`/announceblue`, `/announcegreen`, `/announceorange`, `/announcepurple`)
+- `/clear` — Clear chat
+- `/slow <seconds>` / `/slowoff` — Toggle slow mode
+- `/emoteonly` / `/emoteonlyoff` — Toggle emote-only mode
+- `/subscribers` / `/subscribersoff` — Toggle subscribers-only mode
+- `/commercial <seconds>` — Run an ad break
+- `/timeout <user> <seconds> [reason]` / `/untimeout <user>` — Timeout or untimeout a user
+- `/ban <user> [reason]` / `/unban <user>` — Ban or unban a user
+- `/mod <user>` / `/unmod <user>` — Grant or remove moderator role
+- `/vip <user>` / `/unvip <user>` — Grant or remove VIP role
+- `/shoutout <user>` — Shoutout a streamer
+- `/raid <user>` / `/unraid` — Start or cancel a raid
+- `/settitle <title>` — Update stream title
+- `/setgame <game>` — Update stream category
 
-/kick/title (stream title)
-/kick/category (stream category title)
-/kick/timeout (user) (duration in seconds)
-/kick/untimeout (user)
-/kick/ban (user) (reason)
-/kick/unban (user)
-TikTok
+### YouTube
+- `/yt/title <title>` — Update stream title
+- `/yt/timeout <userID> <seconds>` — Timeout a user
+- `/yt/ban <userID>` — Ban a user
 
-TikTok commands are not supported.
+### Kick
+- `/kick/title <title>` — Update stream title
+- `/kick/category <category>` — Update stream category
+- `/kick/timeout <user> <seconds>` / `/kick/untimeout <user>` — Timeout or untimeout a user
+- `/kick/ban <user> [reason]` / `/kick/unban <user>` — Ban or unban a user
+
+> **Note:** TikTok chat commands are not supported.
 
 ## ❓ Frequently Asked Questions
 
