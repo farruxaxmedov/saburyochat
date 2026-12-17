@@ -1200,7 +1200,7 @@ details[open] .chev {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-width: 280px;
+  width: 340px;
   padding: 24px 16px;
   border-radius: 10px;
   background: rgba(24, 24, 27, 0.96);
