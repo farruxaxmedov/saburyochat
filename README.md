@@ -1,3 +1,5 @@
+<img width="259" height="63" alt="image" src="https://github.com/user-attachments/assets/7782b6e0-0298-4dbf-9327-31bbe2a55d23" />
+
 A multistream chat & events widget/overlay for Twitch, YouTube, Kick, TikTok, StreamElements & Streamlabs.
 
 <img width="1919" height="905" alt="image" src="https://github.com/user-attachments/assets/1ca52b2f-d972-4eb4-bf8f-b53d2af790ac" />
