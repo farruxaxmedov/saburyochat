@@ -1,0 +1,1556 @@
+import React, { useState } from 'react';
+import {
+  Copy,
+  Check,
+  Upload,
+  RotateCcw,
+  Sliders,
+  Settings,
+  AlignJustify,
+  List,
+  Columns3,
+  ChevronRight,
+} from 'lucide-react';
+import { ChatSettings, DEFAULT_SETTINGS, Skin, LayoutMode, AnimationMode } from '../types';
+import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
+import { ChatWidget } from './ChatWidget';
+import { useChatFeed } from '../hooks/useChatFeed';
+import {
+  StreamerbotIcon,
+  SpeakerbotIcon,
+  TwitchIcon,
+  YouTubeIcon,
+  KickIcon,
+  TikTokIcon,
+  StreamElementsIcon,
+  StreamlabsIcon,
+} from './PlatformIcons';
+
+interface Props {
+  settings: ChatSettings;
+  onChange: (next: ChatSettings) => void;
+}
+
+export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
+  const { items, sbConnected, tikfinityConnected, stats, pushItem, removeItem } = useChatFeed(settings);
+  const [ytEmotes, setYtEmotes] = useState<Array<{ code: string; url: string }>>(() => {
+    try {
+      const raw = localStorage.getItem('saburyochat_yt_emotes');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const handleAddYtEmote = () => {
+    const code = window.prompt('Emote code (e.g. :pog:):')?.trim();
+    if (!code) return;
+    const url = window.prompt('Emote image URL:')?.trim();
+    if (!url) return;
+    const next = [...ytEmotes, { code, url }];
+    setYtEmotes(next);
+    try {
+      localStorage.setItem('saburyochat_yt_emotes', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleRemoveYtEmote = (index: number) => {
+    const next = ytEmotes.filter((_, i) => i !== index);
+    setYtEmotes(next);
+    try {
+      localStorage.setItem('saburyochat_yt_emotes', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+  const [copied, setCopied] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [availableFonts, setAvailableFonts] = useState<string[]>([
+    'DM Sans',
+    'Inter',
+    'Roboto',
+    'Montserrat',
+    'Poppins',
+    'Open Sans',
+    'Fira Code',
+    'JetBrains Mono',
+    'Segoe UI',
+    'Arial',
+  ]);
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+
+  const handleLoadSystemFonts = async () => {
+    try {
+      const q = (window as unknown as { queryLocalFonts?: () => Promise<Array<{ family: string }>> })
+        .queryLocalFonts;
+      if (typeof q === 'function') {
+        const local = await q();
+        const unique = Array.from(new Set(local.map((f) => f.family))).sort((a, b) =>
+          a.localeCompare(b)
+        );
+        if (unique.length > 0) {
+          setAvailableFonts(unique);
+          setFontsLoaded(true);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to default curated list if permission denied or unsupported
+    }
+    setFontsLoaded(true);
+  };
+
+  const set = <K extends keyof ChatSettings>(key: K, value: ChatSettings[K]) => {
+    onChange({ ...settings, [key]: value });
+  };
+
+  const handleCopyUrl = async () => {
+    const url = serializeSettingsToUrl(settings);
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleReset = () => {
+    if (!window.confirm('Reset all settings to default?')) return;
+    try {
+      localStorage.removeItem('saburyochat_settings_v1');
+    } catch {
+      // ignore
+    }
+    onChange({ ...DEFAULT_SETTINGS });
+  };
+
+  const handleImport = () => {
+    try {
+      const parsedUrl = new URL(importText.trim());
+      onChange(parseSettingsFromUrl(parsedUrl.search));
+      setImportOpen(false);
+      setImportText('');
+    } catch {
+      alert('Please paste a valid Saburyochat URL');
+    }
+  };
+
+  const platforms = [
+    { key: 'showTwitch' as const, label: 'Twitch', color: '#9146ff', icon: <TwitchIcon /> },
+    { key: 'showYouTube' as const, label: 'YouTube', color: '#ff0033', icon: <YouTubeIcon /> },
+    { key: 'showKick' as const, label: 'Kick', color: '#53fc18', icon: <KickIcon /> },
+    { key: 'showTikTok' as const, label: 'TikTok', color: '#ff2c55', icon: <TikTokIcon /> },
+  ];
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="sidebar-header-centered">
+          <div className="brand-pill">
+            Saburyo<span>chat</span>
+          </div>
+          <p className="brand-subtitle">
+            Multistream chat &amp; events widget for OBS
+          </p>
+        </div>
+
+        <div className="sidebar-scroll">
+          {/* Streamer.bot */}
+          <details className="panel" open>
+            <summary className="panel-title">
+              <span className="title-left">
+                <StreamerbotIcon /> Streamer.bot
+              </span>
+              <span className="title-right">
+                <span
+                  className={`status-dot ${sbConnected ? 'ok' : 'off'}`}
+                  title={sbConnected ? 'Connected' : 'Disconnected'}
+                />
+                <ChevronRight size={15} className="chev" />
+              </span>
+            </summary>
+
+            <div className="panel-body">
+              <div className="field-row">
+                <label>Server IP</label>
+                <input
+                  value={settings.sbHost}
+                  onChange={(e) => set('sbHost', e.target.value)}
+                  placeholder="127.0.0.1"
+                />
+              </div>
+              <div className="field-row">
+                <label>Port</label>
+                <input
+                  type="number"
+                  value={settings.sbPort}
+                  onChange={(e) => set('sbPort', Number(e.target.value))}
+                />
+              </div>
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Secure Connection (WSS)</label>
+                  <small>Enable only if Streamer.bot is on a remote HTTPS/TLS server.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.sbWss}
+                    onChange={(e) => set('sbWss', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+            </div>
+          </details>
+
+          {/* Speaker.bot */}
+          <details className="panel">
+            <summary className="panel-title">
+              <span className="title-left">
+                <SpeakerbotIcon /> Speaker.bot
+              </span>
+              <span className="title-right" onClick={(e) => e.stopPropagation()}>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showSpeakerbot}
+                    onChange={(e) => set('showSpeakerbot', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+                <ChevronRight size={15} className="chev" />
+              </span>
+            </summary>
+            <div className="panel-body">
+              <div className="field-row">
+                <label>Status</label>
+                <span className="status-dot off" title="Disconnected" />
+              </div>
+
+              <div className="field-row">
+                <label>Server IP</label>
+                <input
+                  value={settings.speakerHost}
+                  onChange={(e) => set('speakerHost', e.target.value)}
+                  placeholder="127.0.0.1"
+                />
+              </div>
+
+              <div className="field-row">
+                <label>Port</label>
+                <input
+                  type="number"
+                  value={settings.speakerPort}
+                  onChange={(e) => set('speakerPort', Number(e.target.value))}
+                />
+              </div>
+
+              <div className="field-row">
+                <label>Enable Chat Read</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.speakerChatRead}
+                    onChange={(e) => set('speakerChatRead', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label>Enable Events Read</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.speakerEventRead}
+                    onChange={(e) => set('speakerEventRead', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Voice Alias</label>
+                  <small>
+                    Set in <em>Settings -&gt; Voice Alias</em> on Speaker.bot
+                  </small>
+                </div>
+                <input
+                  value={settings.speakerVoiceAlias}
+                  onChange={(e) => set('speakerVoiceAlias', e.target.value)}
+                  placeholder="For example, Maria"
+                />
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Chat Message Template</label>
+                  <small>
+                    Variables are <em>{'{user}'}</em> and <em>{'{message}'}</em>
+                  </small>
+                </div>
+                <input
+                  value={settings.speakerChatTemplate}
+                  onChange={(e) => set('speakerChatTemplate', e.target.value)}
+                  placeholder="{user} said {message}"
+                />
+              </div>
+
+              <div className="callout">
+                <span className="callout-icon">i</span>
+                <span>
+                  Speaker.bot&apos;s WebSocket need to be activated and running.{' '}
+                  <a href="https://speaker.bot/api/websocket" target="_blank" rel="noreferrer">
+                    Follow the tutorial
+                  </a>
+                  .
+                </span>
+              </div>
+
+              <div className="callout">
+                <span className="callout-icon">i</span>
+                <span>
+                  You need to set a Speech Engine and a Voice Alias on Speaker.bot.{' '}
+                  <a
+                    href="https://speaker.bot/get-started/speech-engines"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Follow the tutorial
+                  </a>
+                  .
+                </span>
+              </div>
+            </div>
+          </details>
+
+          {/* Global Settings */}
+          <details className="panel">
+            <summary className="panel-title">
+              <span className="title-left">
+                <Settings size={15} className="icon-gear" /> Global Settings
+              </span>
+              <span className="title-right">
+                <ChevronRight size={15} className="chev" />
+              </span>
+            </summary>
+            <div className="panel-body" style={{ '--switch-color': '#eab308' } as React.CSSProperties}>
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Demonstration Mode</label>
+                  <small>Starts Saburyochat in test mode, throwing random messages and events</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.demoMode}
+                    onChange={(e) => set('demoMode', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Language</label>
+                  <small>Set Saburyochat&apos;s language.</small>
+                </div>
+                <select value={settings.lang} onChange={(e) => set('lang', e.target.value)}>
+                  <option value="en">English</option>
+                  <option value="de">Deutsch</option>
+                  <option value="es-ES">Español</option>
+                  <option value="fr-FR">Français</option>
+                  <option value="pt-BR">Português (Brasil)</option>
+                </select>
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Scroll Bar</label>
+                  <small>Adds a Scrollbar</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.scrollbar}
+                    onChange={(e) => set('scrollbar', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Sound Notifications</label>
+                  <small>Plays an audio notification for each new message.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.playSound}
+                    onChange={(e) => set('playSound', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label className="sub-label">↳ Play on Chat Messages</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.playSoundOnChat}
+                    onChange={(e) => set('playSoundOnChat', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label className="sub-label">↳ Play on Events</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.playSoundOnEvents}
+                    onChange={(e) => set('playSoundOnEvents', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Sound List</label>
+                  <small>Select the sound you want to play.</small>
+                </div>
+                <select
+                  value={settings.playSoundFile}
+                  onChange={(e) => set('playSoundFile', e.target.value)}
+                >
+                  <option value="beep-digital-short">Beep Digital Short</option>
+                  <option value="bubble-pop">Bubble Pop</option>
+                  <option value="alert-marimba-bubble">Alert Marimba Bubble</option>
+                  <option value="flight-announcement">Flight Announcement</option>
+                  <option value="notification-bell-alert">Notification Bell Alert</option>
+                  <option value="notification-digital-chime">Notification Digital Chime</option>
+                  <option value="organic-pop">Organic Pop</option>
+                  <option value="pop-bottle-opening">Pop Bottle Opening</option>
+                  <option value="positive-notification-digital-beep">Positive Digital Beep</option>
+                  <option value="retro-game">Retro Game</option>
+                  <option value="ui-alert-synth-beep">UI Alert Synth Beep</option>
+                  <option value="ui-ding">UI Ding</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="btn-secondary btn-full"
+                onClick={() => {
+                  const audio = new Audio(`./sounds/${settings.playSoundFile || 'beep-digital-short'}.mp3`);
+                  audio.volume = Math.min(1, Math.max(0, settings.playSoundVolume));
+                  audio.play().catch(() => {});
+                }}
+              >
+                ▶ Test Sound
+              </button>
+
+              <div className="field-row">
+                <label>Volume</label>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={settings.playSoundVolume}
+                  onChange={(e) => set('playSoundVolume', Number(e.target.value))}
+                />
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Group Every</label>
+                  <small>Plays the notification again if several messages arrive in a row without a pause.</small>
+                </div>
+                <input
+                  type="number"
+                  min={1}
+                  value={settings.playMsgBatch}
+                  onChange={(e) => set('playMsgBatch', Number(e.target.value))}
+                />
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Silence Interval</label>
+                  <small>Time without new messages before a pending notification plays.</small>
+                </div>
+                <input
+                  type="number"
+                  min={0}
+                  value={settings.playMsgSilence}
+                  onChange={(e) => set('playMsgSilence', Number(e.target.value))}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="btn-secondary btn-full"
+                onClick={() => {
+                  const audio = new Audio(
+                    `./sounds/${settings.playSoundFile || 'beep-digital-short'}.mp3`
+                  );
+                  audio.volume = Math.min(1, Math.max(0, settings.playSoundVolume));
+                  audio.play().catch(() => {});
+                  pushItem({
+                    platform: 'twitch',
+                    kind: 'event',
+                    eventTitle: 'Test Notification',
+                    username: 'SaburyoChat',
+                    color: '#7c3aed',
+                    badges: ['MOD'],
+                    text: 'Notification sound & preview test!',
+                  });
+                }}
+              >
+                Test Notification
+              </button>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Highlight Messages</label>
+                  <small>Highlight messages that mentions you.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.highlightMessages}
+                    onChange={(e) => set('highlightMessages', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Group Chat Messages</label>
+                  <small>Consecutive messages from the same user will be grouped</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.groupMessages}
+                    onChange={(e) => set('groupMessages', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label>Avatars</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showAvatars}
+                    onChange={(e) => set('showAvatars', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label>Timestamps</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showTimestamps}
+                    onChange={(e) => set('showTimestamps', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label className="sub-label">↳ AM/PM</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.ampm}
+                    onChange={(e) => set('ampm', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <label>Badges</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showBadges}
+                    onChange={(e) => set('showBadges', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Ignore Commands</label>
+                  <small>Ignores texts starting with &quot;!&quot;</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.ignoreCommands}
+                    onChange={(e) => set('ignoreCommands', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Ignore Chatters</label>
+                  <small>Separate the usernames by commas. eg.: Streamlabs,Streamelements</small>
+                </div>
+                <input
+                  value={settings.ignoreChatters}
+                  onChange={(e) => set('ignoreChatters', e.target.value)}
+                />
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Hide Messages</label>
+                  <small>Hides messages and events after a certain amount of seconds. Setting at zero disables it</small>
+                </div>
+                <input
+                  type="number"
+                  min={0}
+                  value={settings.hideAfterSec}
+                  onChange={(e) => set('hideAfterSec', Number(e.target.value))}
+                />
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Platform</label>
+                  <small>Shows the platforms logos.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showPlatformIcons}
+                    onChange={(e) => set('showPlatformIcons', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Platform Statistics</label>
+                  <small>Shows all platform statistics.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showStatsBar}
+                    onChange={(e) => set('showStatsBar', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label className="sub-label">↳ Combine Platform Viewers</label>
+                  <small>Combine the viewer counts from all enabled platforms.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.combineViewers}
+                    onChange={(e) => set('combineViewers', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Moderation Buttons</label>
+                  <small>Adds buttons for moderator actions.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.chatModeration}
+                    onChange={(e) => set('chatModeration', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Chat Field</label>
+                  <small>Adds a chat field for you to type in your chat.</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.chatField}
+                    onChange={(e) => set('chatField', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="callout">
+                <span className="callout-icon">i</span>
+                <span>
+                  The Chat Field also accepts <strong>/commands</strong>.
+                </span>
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <label>Image Embedding Filter</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.imageEmbeddingFilter}
+                    onChange={(e) => set('imageEmbeddingFilter', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-info" style={{ maxWidth: '100%' }}>
+                <small>
+                  If enabled, only images from the domains below are allowed to be embedded images.
+                  Separate them by commas. <strong>e.g: <em>imgur.com,tenor.com,giphy.com</em></strong>
+                </small>
+              </div>
+
+              <input
+                className="full-input"
+                value={settings.imageEmbeddingFilterDomains}
+                onChange={(e) => set('imageEmbeddingFilterDomains', e.target.value)}
+                placeholder="imgur.com,tenor.com,giphy.com"
+              />
+            </div>
+          </details>
+
+          {/* Visual Styles */}
+          <details className="panel">
+            <summary className="panel-title">
+              <span className="title-left">
+                <Sliders size={15} className="icon-style" /> Visual Styles
+              </span>
+              <span className="title-right">
+                <ChevronRight size={15} className="chev" />
+              </span>
+            </summary>
+            <div className="panel-body" style={{ '--switch-color': '#fb714c' } as React.CSSProperties}>
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Skins</label>
+                  <small>Changes Saburyochat visuals using &quot;SKINS&quot;</small>
+                </div>
+                <select
+                  value={settings.skin}
+                  onChange={(e) => set('skin', e.target.value as Skin)}
+                >
+                  <option value="neon-glass">Neon Glass</option>
+                  <option value="minimal">Minimal</option>
+                  <option value="bubbles">Bubbles</option>
+                  <option value="cyber">Cyber</option>
+                  <option value="kimballs">Kimballs</option>
+                  <option value="nutting">Nutting</option>
+                  <option value="star-wars">Star Wars</option>
+                </select>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Font Family</label>
+                  <small>Changes Saburyochat&apos;s font</small>
+                </div>
+                <input
+                  list="font-family-list"
+                  value={settings.fontFamily}
+                  onChange={(e) => set('fontFamily', e.target.value)}
+                  placeholder="DM Sans"
+                />
+                <datalist id="font-family-list">
+                  {availableFonts.map((font) => (
+                    <option key={font} value={font} />
+                  ))}
+                </datalist>
+              </div>
+
+              <button
+                type="button"
+                className="btn-secondary btn-full"
+                onClick={handleLoadSystemFonts}
+              >
+                {fontsLoaded ? `A Loaded ${availableFonts.length} Fonts` : 'A Load System Fonts'}
+              </button>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Size ({Math.round(settings.fontSize * 100)}%)</label>
+                  <small>Changes Saburyochat&apos;s size</small>
+                </div>
+                <input
+                  type="range"
+                  min={0.7}
+                  max={1.8}
+                  step={0.05}
+                  value={settings.fontSize}
+                  onChange={(e) => set('fontSize', Number(e.target.value))}
+                />
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Text Outline</label>
+                  <small>Adds a text outline to messages for better visibility</small>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.textOutline}
+                    onChange={(e) => set('textOutline', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label>Background Color</label>
+                  <small>Changes Saburyochat&apos;s background color</small>
+                </div>
+                <input
+                  type="color"
+                  value={settings.chatBackground}
+                  onChange={(e) => set('chatBackground', e.target.value)}
+                />
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label className="sub-label">↳ Background Opacity</label>
+                  <small>Changes Saburyochat&apos;s background color opacity</small>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={settings.chatBackgroundOpacity}
+                  onChange={(e) => set('chatBackgroundOpacity', Number(e.target.value))}
+                />
+              </div>
+
+              <div className="divider" />
+
+              <div className="field-row">
+                <label>Layout</label>
+                <div className="segmented">
+                  {(
+                    [
+                      ['vertical', <AlignJustify size={14} />, 'Vertical'],
+                      ['one-line', <List size={14} />, 'One Line'],
+                      ['horizontal', <Columns3 size={14} />, 'Horizontal'],
+                    ] as [LayoutMode, React.ReactNode, string][]
+                  ).map(([mode, icon, title]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      title={title}
+                      className={settings.layout === mode ? 'active' : ''}
+                      onClick={() => set('layout', mode)}
+                    >
+                      {icon}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="field-row">
+                <label>Animation</label>
+                <select
+                  value={settings.animation}
+                  onChange={(e) => set('animation', e.target.value as AnimationMode)}
+                >
+                  <option value="slideUp">Slide Up</option>
+                  <option value="fadeIn">Fade In</option>
+                  <option value="popIn">Pop In</option>
+                  <option value="none">No Animations</option>
+                </select>
+              </div>
+
+              <div className="field-row">
+                <label>Orientation</label>
+              </div>
+
+              <div className="field-row">
+                <label className="sub-label">↳ Text Alignment</label>
+                <select
+                  value={settings.textAlignment}
+                  onChange={(e) =>
+                    set('textAlignment', e.target.value as 'ltr' | 'rtl' | 'cc')
+                  }
+                >
+                  <option value="ltr">Left to Right</option>
+                  <option value="rtl">Right to Left</option>
+                  <option value="cc">Centered</option>
+                </select>
+              </div>
+
+              <div className="field-row">
+                <label className="sub-label">↳ New Messages</label>
+                <select
+                  value={settings.newMessagesFrom}
+                  onChange={(e) =>
+                    set('newMessagesFrom', e.target.value as 'btt' | 'ttb' | 'twitch-chat')
+                  }
+                >
+                  <option value="btt">Bottom to Top</option>
+                  <option value="ttb">Top to Bottom</option>
+                  <option value="twitch-chat">Same as Twitch chat</option>
+                </select>
+              </div>
+
+              <div className="callout">
+                <span className="callout-icon">i</span>
+                <span>
+                  Chat Orientation <strong>will not work if Chat Layout is set to <u>Horizontal</u></strong>.
+                </span>
+              </div>
+            </div>
+          </details>
+
+          {/* Platforms */}
+          {platforms.map((p) => (
+            <details key={p.key} className="panel">
+              <summary className="panel-title">
+                <span className="title-left">
+                  {p.icon}
+                  {p.label}
+                </span>
+                <span className="title-right" onClick={(e) => e.stopPropagation()}>
+                  <label className="switch" style={{ '--switch-color': p.color } as React.CSSProperties}>
+                    <input
+                      type="checkbox"
+                      checked={settings[p.key]}
+                      onChange={(e) => set(p.key, e.target.checked)}
+                    />
+                    <span className="slider" />
+                  </label>
+                  <ChevronRight size={15} className="chev" />
+                </span>
+              </summary>
+
+              <div className="panel-body" style={{ '--switch-color': p.color } as React.CSSProperties}>
+                {p.key === 'showTwitch' ? (
+                  <>
+                    {(
+                      [
+                        ['showTwitchMessages', 'Chat', ''],
+                        ['showTwitchFollows', 'Followers', ''],
+                        ['showTwitchBits', 'Bits', ''],
+                        ['showTwitchAnnouncements', 'Announcements', ''],
+                        ['showTwitchWatchStreak', 'Watch Streaks', ''],
+                        ['showTwitchSubs', 'Subscriptions', ''],
+                        ['showTwitchGiftedSubs', '↳ Gifted Subs', ''],
+                        ['showTwitchMassGiftedSubs', '↳ Gifted Bomb', 'Shows when a user gifted subs massively.'],
+                        ['showTwitchGiftedSubsUserTrain', '↳ Gifted Bomb Train', 'Shows the list of users gifted by the gifted bomb.'],
+                        ['showTwitchRewardRedemptions', 'Channel Point Rewards', ''],
+                        ['showTwitchPowerUpRedemptions', 'Power-up Redemptions', ''],
+                        ['enableTwitchPowerUpEffects', '↳ Enable Power-up Effects', ''],
+                        ['enableTwitchPowerUpNotifications', '↳ Enable Power-up Notifications', 'Disable this if you want the effects only, with no event notifications'],
+                        ['showTwitchRaids', 'Raids', ''],
+                        ['showTwitchSharedChat', 'Shared Chat', ''],
+                        ['showTwitchPronouns', 'Pronouns', 'Shows Pronouns to those whom enabled them on Twitch chat.'],
+                        ['showTwitchViewers', 'Statistics', 'Shows Twitch Viewers.'],
+                      ] as const
+                    ).map(([k, lbl, hint]) => (
+                      <div key={k} className="field-row">
+                        <div className="field-info">
+                          <label>{lbl}</label>
+                          {hint && <small>{hint}</small>}
+                        </div>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={settings[k]}
+                            onChange={(e) => set(k, e.target.checked)}
+                          />
+                          <span className="slider" />
+                        </label>
+                      </div>
+                    ))}
+
+                    <div className="divider" />
+                    <div className="field-row"><label>Hype Train</label></div>
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label className="sub-label">↳ Hype Train Event</label>
+                        <small>Shows when a Hype Train event starts, levels up and ends.</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTwitchHypeTrain}
+                          onChange={(e) => set('showTwitchHypeTrain', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label className="sub-label">↳ Hype Train Bar</label>
+                        <small>Show the Hype Train Bar under the Statistics.</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTwitchHypeTrainBar}
+                          onChange={(e) => set('showTwitchHypeTrainBar', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+
+                    <div className="field-row"><label>Goals</label></div>
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label className="sub-label">↳ Goal Event</label>
+                        <small>Shows when a Goal event starts, progress and completes.</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTwitchGoals}
+                          onChange={(e) => set('showTwitchGoals', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label className="sub-label">↳ Goal Bars</label>
+                        <small>Show a Goal Bar for each goal under the Statistics.</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTwitchGoalsBars}
+                          onChange={(e) => set('showTwitchGoalsBars', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+
+                    <div className="divider" />
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label>7TV Paints</label>
+                        <small>Transforms the username with 7TV Paint.</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTwitchSevenTVPaint}
+                          onChange={(e) => set('showTwitchSevenTVPaint', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                    <div className="callout">
+                      <span className="callout-icon">i</span>
+                      <span>The user needs to have a 7TV Sub and Nametag Paint Enabled.</span>
+                    </div>
+
+                    <div className="divider" />
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label>Twitch Embedded Images</label>
+                        <small>Turn image links into embedded images in Saburyochat</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTwitchEmbedImages}
+                          onChange={(e) => set('showTwitchEmbedImages', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                  </>
+                ) : p.key === 'showYouTube' ? (
+                  <>
+                    <div className="field-row">
+                      <label>Chat</label>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showYouTubeMessages}
+                          onChange={(e) => set('showYouTubeMessages', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label>New Subscriber</label>
+                        <small>Streamer.bot polls your YouTube channel for new subscribers every 5 seconds and sends the data to Saburyochat.</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showYouTubeNewSubscriber}
+                          onChange={(e) => set('showYouTubeNewSubscriber', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+
+                    <div className="callout">
+                      <span className="callout-icon">i</span>
+                      <span>
+                        You will not receive a New Subscriber event for users that have their Subscriptions Private, and/or if the Google account does not have a YouTube Channel created.
+                      </span>
+                    </div>
+
+                    {(
+                      [
+                        ['showYouTubeSuperChats', 'Super Chat', ''],
+                        ['showYouTubeSuperStickers', 'Super Sticker', ''],
+                        ['showYouTubeSuperStickerGif', '↳ Enable Super Sticker Image', ''],
+                        ['showYouTubeMemberships', 'Membership', ''],
+                        ['showYouTubeGiftMemberships', '↳ Gifted Memberships', ''],
+                        ['showYouTubeMembershipsTrain', '↳ Gifted Membership Train', 'Shows the list of users gifted by the gifted bomb.'],
+                        ['showYouTubeJewels', 'Jewels', ''],
+                        ['showYouTubeStatistics', 'Statistics', 'Shows YouTube Viewers and Likes'],
+                      ] as const
+                    ).map(([k, lbl, hint]) => (
+                      <div key={k} className="field-row">
+                        <div className="field-info">
+                          <label>{lbl}</label>
+                          {hint && <small>{hint}</small>}
+                        </div>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={settings[k]}
+                            onChange={(e) => set(k, e.target.checked)}
+                          />
+                          <span className="slider" />
+                        </label>
+                      </div>
+                    ))}
+
+                    <div className="field-info" style={{ maxWidth: '100%' }}>
+                      <label>Members Only Emotes</label>
+                      <small>You have to add member emotes manually because YouTube&apos;s API doesn&apos;t relay them to Streamer.bot.</small>
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                      {ytEmotes.map((em, idx) => (
+                        <button
+                          key={`${em.code}-${idx}`}
+                          type="button"
+                          className="btn-secondary"
+                          title={`Remove ${em.code}`}
+                          onClick={() => handleRemoveYtEmote(idx)}
+                          style={{ padding: '4px 8px', fontSize: 12 }}
+                        >
+                          <img
+                            src={em.url}
+                            alt={em.code}
+                            style={{ width: 18, height: 18, objectFit: 'contain' }}
+                          />
+                          <span>{em.code}</span>
+                          <span>×</span>
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="emote-add-btn"
+                        title="Add YouTube Member Emote"
+                        onClick={handleAddYtEmote}
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <div className="callout">
+                      <span className="callout-icon">i</span>
+                      <span>
+                        <strong>Don&apos;t use Discord, Imgur or any temporary image hosting platforms to host your emotes.</strong> You could right click on the emote image on YouTube and copy the image URL.
+                      </span>
+                    </div>
+
+                    <div className="divider" />
+
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label>YouTube Embedded Images</label>
+                        <small>Turn image links into embedded images in Saburyochat</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showYouTubeEmbedImages}
+                          onChange={(e) => set('showYouTubeEmbedImages', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                  </>
+                ) : p.key === 'showKick' ? (
+                  <>
+                    <div className="callout">
+                      <span className="callout-icon">i</span>
+                      <span>
+                        During peak usage, <strong>Kick&apos;s API becomes unstable</strong> and takes longer to relay events. This is not an issue with Streamer.bot or Saburyochat.
+                      </span>
+                    </div>
+
+                    {(
+                      [
+                        ['showKickMessages', 'Chat', ''],
+                        ['showKickFollows', 'Followers', ''],
+                        ['showKickKicks', 'Kicks Gift', ''],
+                        ['showKickSubs', 'Subscriptions', ''],
+                        ['showKickGiftedSubs', '↳ Gifted Subs', ''],
+                        ['showKickMassGiftedSubs', '↳ Gifted Bomb', 'Shows when a user gifted subs massively.'],
+                        ['showKickGiftedSubsUserTrain', '↳ Gifted Bomb Train', 'Shows the list of users gifted by the gifted bomb.'],
+                        ['showKickRewardRedemptions', 'Channel Point Rewards', ''],
+                        ['showKickViewers', 'Statistics', 'Shows Kick Viewers'],
+                      ] as const
+                    ).map(([k, lbl, hint]) => (
+                      <div key={k} className="field-row">
+                        <div className="field-info">
+                          <label>{lbl}</label>
+                          {hint && <small>{hint}</small>}
+                        </div>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={settings[k]}
+                            onChange={(e) => set(k, e.target.checked)}
+                          />
+                          <span className="slider" />
+                        </label>
+                      </div>
+                    ))}
+
+                    <div className="divider" />
+
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label>Kick Embedded Images</label>
+                        <small>Turn image links into embedded images in Saburyochat</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showKickEmbedImages}
+                          onChange={(e) => set('showKickEmbedImages', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                  </>
+                ) : p.key === 'showTikTok' ? (
+                  <>
+                    {(
+                      [
+                        ['showTikTokMessages', 'Chat', ''],
+                        ['showTikTokFollows', 'Followers', ''],
+                        ['showTikTokLikes', 'Likes', ''],
+                        ['showTikTokJoins', 'Joins', ''],
+                        ['showTikTokShares', 'Shares', ''],
+                        ['showTikTokGifts', 'Gifts', ''],
+                        ['showTikTokSubs', 'SuperFans/Subscribers', ''],
+                      ] as const
+                    ).map(([k, lbl, hint]) => (
+                      <div key={k} className="field-row">
+                        <div className="field-info">
+                          <label>{lbl}</label>
+                          {hint && <small>{hint}</small>}
+                        </div>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            checked={settings[k]}
+                            onChange={(e) => set(k, e.target.checked)}
+                          />
+                          <span className="slider" />
+                        </label>
+                      </div>
+                    ))}
+
+                    <div className="field-row">
+                      <label className="sub-label">↳ Fan Club Tag</label>
+                      <input
+                        value={settings.tiktokFanClubTag}
+                        onChange={(e) => set('tiktokFanClubTag', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="field-row">
+                      <div className="field-info">
+                        <label>Statistics</label>
+                        <small>Shows TikTok Viewers and Likes</small>
+                      </div>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.showTikTokStatistics}
+                          onChange={(e) => set('showTikTokStatistics', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+
+                    <div className="divider" />
+
+                    <div className="field-row">
+                      <label>TikFinity Direct WS</label>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={settings.tikfinityDirect}
+                          onChange={(e) => set('tikfinityDirect', e.target.checked)}
+                        />
+                        <span className="slider" />
+                      </label>
+                    </div>
+                    {settings.tikfinityDirect && (
+                      <div className="field-row">
+                        <label>TikFinity Port ({tikfinityConnected ? 'Online' : 'Offline'})</label>
+                        <input
+                          type="number"
+                          value={settings.tikfinityPort}
+                          onChange={(e) => set('tikfinityPort', Number(e.target.value))}
+                        />
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="field-info">
+                    <small>Events and chat messages are received via Streamer.bot WebSocket.</small>
+                  </div>
+                )}
+              </div>
+            </details>
+          ))}
+
+          {/* Streamelements */}
+          <details className="panel">
+            <summary className="panel-title">
+              <span className="title-left">
+                <StreamElementsIcon />
+                Streamelements
+              </span>
+              <span className="title-right" onClick={(e) => e.stopPropagation()}>
+                <label className="switch" style={{ '--switch-color': '#2563eb' } as React.CSSProperties}>
+                  <input
+                    type="checkbox"
+                    checked={settings.showStreamelements}
+                    onChange={(e) => set('showStreamelements', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+                <ChevronRight size={15} className="chev" />
+              </span>
+            </summary>
+
+            <div className="panel-body" style={{ '--switch-color': '#2563eb' } as React.CSSProperties}>
+              <div className="field-row">
+                <label>Tips</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showStreamElementsTips}
+                    onChange={(e) => set('showStreamElementsTips', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="callout">
+                <span className="callout-icon">i</span>
+                <span>
+                  You need to connect Streamelements to Streamer.Bot.{' '}
+                  <a
+                    href="https://docs.streamer.bot/guide/integrations/streamelements"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Follow the tutorial
+                  </a>
+                  .
+                </span>
+              </div>
+            </div>
+          </details>
+
+          {/* Streamlabs */}
+          <details className="panel">
+            <summary className="panel-title">
+              <span className="title-left">
+                <StreamlabsIcon />
+                Streamlabs
+              </span>
+              <span className="title-right" onClick={(e) => e.stopPropagation()}>
+                <label className="switch" style={{ '--switch-color': '#5eead4' } as React.CSSProperties}>
+                  <input
+                    type="checkbox"
+                    checked={settings.showStreamlabs}
+                    onChange={(e) => set('showStreamlabs', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+                <ChevronRight size={15} className="chev" />
+              </span>
+            </summary>
+
+            <div className="panel-body" style={{ '--switch-color': '#5eead4' } as React.CSSProperties}>
+              <div className="field-row">
+                <label>Donations</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.showStreamlabsDonations}
+                    onChange={(e) => set('showStreamlabsDonations', e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
+
+              <div className="callout">
+                <span className="callout-icon">i</span>
+                <span>
+                  You need to connect Streamlabs to Streamer.Bot.{' '}
+                  <a
+                    href="https://docs.streamer.bot/guide/integrations/streamlabs"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Follow the tutorial
+                  </a>
+                  .
+                </span>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div className="sidebar-footer">
+          <div className="sidebar-footer-actions">
+            <button className="btn-secondary" onClick={handleCopyUrl}>
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              {copied ? 'Copied!' : 'Copy URL'}
+            </button>
+            <button className="btn-secondary" onClick={() => setImportOpen(true)}>
+              <Upload size={15} /> Import Settings
+            </button>
+            <button className="btn-secondary" title="Reset Settings" onClick={handleReset}>
+              <RotateCcw size={15} />
+            </button>
+          </div>
+          <div className="sidebar-copyright">
+            <span>
+              Made with <span className="heart">❤️</span> by <strong>SaburYO</strong>
+            </span>
+            <div className="social-links">
+              <a href="https://www.twitch.tv/sabury0" target="_blank" rel="noreferrer" title="Twitch">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.285 0L1 3.428v15.429h5.143V24l3.428-5.143h2.572L21 10.286V0H4.285zm14.572 9.429l-3.428 3.428h-3.429l-3 3v-3H5.143V2.571h13.714v6.858zM15.429 5.143h1.714v5.143h-1.714V5.143zm-4.286 0h1.714v5.143h-1.714V5.143z"/></svg>
+              </a>
+              <a href="https://www.youtube.com/@saburio" target="_blank" rel="noreferrer" title="YouTube">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </a>
+              <a href="https://www.tiktok.com/@saburau" target="_blank" rel="noreferrer" title="TikTok">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              </a>
+              <a href="https://x.com/saburauplay" target="_blank" rel="noreferrer" title="X">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </a>
+              <a href="https://github.com/farruxaxmedov" target="_blank" rel="noreferrer" title="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main className="preview-stage">
+        <ChatWidget
+          settings={settings}
+          items={items}
+          stats={stats}
+          isPreview
+          onDeleteItem={removeItem}
+          onSendMessage={(text) =>
+            pushItem({
+              kind: 'message',
+              platform: 'twitch',
+              username: 'SaburYO',
+              color: '#e2b949',
+              badges: ['BROADCASTER'],
+              text,
+            })
+          }
+        />
+      </main>
+
+      {importOpen && (
+        <div className="modal-backdrop" onClick={() => setImportOpen(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3>Import Settings</h3>
+            <input
+              className="modal-input"
+              placeholder="Paste your Saburyochat URL here..."
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+            />
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => setImportOpen(false)}>
+                Cancel
+              </button>
+              <button className="btn-primary" onClick={handleImport}>
+                Import
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
