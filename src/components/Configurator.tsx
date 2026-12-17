@@ -10,13 +10,11 @@ import {
   List,
   Columns3,
   ChevronRight,
-  Ban,
-  AlertTriangle,
-  X,
 } from 'lucide-react';
 import { ChatSettings, DEFAULT_SETTINGS, Skin, LayoutMode, AnimationMode } from '../types';
 import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
 import { ChatWidget } from './ChatWidget';
+import { StreamerbotToast } from './StreamerbotToast';
 import { useChatFeed } from '../hooks/useChatFeed';
 import {
   StreamerbotIcon,
@@ -70,16 +68,6 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
   };
   const [copied, setCopied] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const [sbErrorDismissed, setSbErrorDismissed] = useState(false);
-
-  React.useEffect(() => {
-    if (sbConnected) {
-      setSbErrorDismissed(false);
-      return;
-    }
-    const timer = setTimeout(() => setSbErrorDismissed(true), 5000);
-    return () => clearTimeout(timer);
-  }, [sbConnected]);
   const [importText, setImportText] = useState('');
   const [availableFonts, setAvailableFonts] = useState<string[]>([
     'DM Sans',
@@ -1547,27 +1535,7 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
           }
         />
 
-        {!sbConnected && !sbErrorDismissed && (
-          <div className="sb-error-toast" role="alert">
-            <Ban size={22} className="sb-toast-icon" />
-            <div className="sb-toast-body">
-              <div className="sb-toast-title">
-                <strong>SaburyoChat</strong>
-                <AlertTriangle size={14} className="sb-toast-warn" />
-                <strong>Streamer.bot</strong>
-              </div>
-              <div className="sb-toast-desc">Error connecting to Streamer.bot.</div>
-            </div>
-            <button
-              type="button"
-              className="sb-toast-close"
-              aria-label="Close"
-              onClick={() => setSbErrorDismissed(true)}
-            >
-              <X size={14} />
-            </button>
-          </div>
-        )}
+        <StreamerbotToast sbConnected={sbConnected} />
       </main>
 
       {importOpen && (

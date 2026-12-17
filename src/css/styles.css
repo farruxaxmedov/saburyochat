@@ -1182,8 +1182,8 @@ details[open] .chev {
   }
 }
 
-/* Streamer.bot Connection Error Toast */
-.sb-error-toast {
+/* Streamer.bot Connection Toast */
+.sb-toast {
   position: absolute;
   bottom: 24px;
   left: 50%;
@@ -1191,45 +1191,65 @@ details[open] .chev {
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 310px;
-  padding: 12px 14px;
-  border-radius: 8px;
+  gap: 14px;
+  min-width: 345px;
+  padding: 15px 18px;
+  border-radius: 9px;
   background: rgba(24, 24, 27, 0.96);
-  border: 1px solid #ef4444;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 12px rgba(239, 68, 68, 0.2);
   overflow: hidden;
   animation: sbToastIn 0.25s ease-out;
 }
 
-.sb-error-toast::after {
+.sb-toast.is-error {
+  border: 1px solid #ef4444;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 14px rgba(239, 68, 68, 0.22);
+}
+
+.sb-toast.is-success {
+  border: 1px solid #4ade80;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 14px rgba(74, 222, 128, 0.22);
+}
+
+.sb-toast::after {
   content: '';
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 3px;
+  height: 3.5px;
   width: 100%;
-  background: #ef4444;
   animation: sbToastProgress 5s linear forwards;
 }
 
-.sb-toast-icon {
+.sb-toast.is-error::after {
+  background: #ef4444;
+}
+
+.sb-toast.is-success::after {
+  background: #4ade80;
+}
+
+.sb-toast.is-error .sb-toast-icon {
   color: #ef4444;
+  flex-shrink: 0;
+}
+
+.sb-toast.is-success .sb-toast-icon {
+  color: #4ade80;
   flex-shrink: 0;
 }
 
 .sb-toast-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   flex: 1;
 }
 
 .sb-toast-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 7px;
+  font-size: 14.5px;
   color: #f3f4f6;
 }
 
@@ -1238,7 +1258,7 @@ details[open] .chev {
 }
 
 .sb-toast-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #9ca3af;
 }
 
