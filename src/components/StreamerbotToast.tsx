@@ -13,6 +13,12 @@ export const StreamerbotToast: React.FC<Props> = ({
   errorText = 'Error connecting to Streamer.bot.',
 }) => {
   const [dismissed, setDismissed] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const grace = setTimeout(() => setReady(true), 1200);
+    return () => clearTimeout(grace);
+  }, []);
 
   useEffect(() => {
     setDismissed(false);
@@ -20,7 +26,7 @@ export const StreamerbotToast: React.FC<Props> = ({
     return () => clearTimeout(timer);
   }, [sbConnected]);
 
-  if (dismissed) return null;
+  if (dismissed || (!sbConnected && !ready)) return null;
 
   return (
     <div
