@@ -106,25 +106,28 @@ TikTok
 
 TikTok commands are not supported.
 
-❓ Frequently Asked Questions
+## ❓ Frequently Asked Questions
 
-Can I use SaburyoChat just to read my chat?
-Yes! You can open the generated URL in any web browser, add it as a transparent Browser Source overlay on your stream, or dock it inside OBS using Custom Browser Docks.
+- **Can I use SaburyoChat just to read my chat?**  
+  Yes! You can open the generated URL in any web browser, add it as a transparent **Browser Source** overlay on your stream, or dock it inside OBS using **Custom Browser Docks**.
 
-Why aren't YouTube Members-Only emotes showing up automatically?
-YouTube's API does not pass membership emotes to Streamer.bot. To use them, add your emote codes and image URLs manually under the Members Only Emotes section in the YouTube settings panel.
+- **Why aren't YouTube Members-Only emotes showing up automatically?**  
+  YouTube's API does not pass membership emotes to Streamer.bot. To use them, add your emote codes and image URLs manually under the **Members Only Emotes** section in the YouTube settings panel.
 
-Can I choose specific events for TTS (Speaker.bot)?
-SaburyoChat lets you toggle Chat Read and Events Read independently (or enable both), rather than filtering individual event types.
+- **Can I choose specific events for TTS (Speaker.bot)?**  
+  SaburyoChat lets you toggle **Chat Read** and **Events Read** independently (or enable both), rather than filtering individual event types.
 
-TikTok messages or gifts stopped appearing — what should I check?
-Make sure TikFinity Desktop App is running on the same PC, logged in to your TikTok account, and that your stream is currently live.
+- **TikTok messages or gifts stopped appearing — what should I check?**  
+  Make sure **TikFinity Desktop App** is running on the same PC, logged in to your TikTok account, and that your stream is currently live.
 
-My Twitch viewer count isn't updating.
-Occasionally Streamer.bot stops relaying viewer count updates. Restarting Streamer.bot usually fixes this right away.
+- **My Twitch viewer count isn't updating.**  
+  Occasionally Streamer.bot stops relaying viewer count updates. Restarting **Streamer.bot** usually fixes this right away.
 
-Kick events are delayed or missing.
-During peak hours, Kick's API can take up to 30–60 seconds to relay events to Streamer.bot. This is a limitation on Kick's side rather than SaburyoChat.
+- **Kick events are delayed or missing.**  
+  During peak hours, Kick's API can take up to 30–60 seconds to relay events to Streamer.bot. This is a limitation on Kick's side rather than SaburyoChat.
+
+- **Can I customize the look beyond the built-in skins?**  
+  Yes! You can override any styles using the **Custom CSS** field in your OBS Browser Source properties. (Note: custom code modifications are not officially supported.)
 
 Can I customize the look beyond the built-in skins?
 Yes! You can override any styles using the Custom CSS field in your OBS Browser Source properties. (Note: custom code modifications are not officially supported.)
