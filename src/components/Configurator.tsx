@@ -115,11 +115,16 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
   };
 
   const handleReset = () => {
-    if (!window.confirm('Reset all settings to default?')) return;
+    if (!window.confirm('Reset all settings to factory defaults?')) return;
     try {
       localStorage.removeItem('saburyochat_settings_v1');
+      localStorage.removeItem('saburyochat_yt_emotes');
     } catch {
       // ignore
+    }
+    setYtEmotes([]);
+    if (window.location.search) {
+      window.history.replaceState({}, '', window.location.pathname);
     }
     onChange({ ...DEFAULT_SETTINGS });
   };
