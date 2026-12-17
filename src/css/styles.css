@@ -1200,7 +1200,7 @@ details[open] .chev {
   display: flex;
   align-items: center;
   gap: 16px;
-  width: 340px;
+  width: 356px;
   padding: 24px 16px;
   border-radius: 10px;
   background: rgba(24, 24, 27, 0.96);
@@ -1276,6 +1276,7 @@ details[open] .chev {
   color: #9ca3af;
   cursor: pointer;
   padding: 2px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
