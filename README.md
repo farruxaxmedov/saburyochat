@@ -57,7 +57,7 @@ To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, lin
 3. **Allow Outgoing Messages**  
    Go to `Chatbot → Streamer.Bot Messages` in TikFinity and check **Allow Streamer.Bot to push messages to TikFinity**.
 
-   <img width="833" height="203" alt="image" src="https://github.com/user-attachments/assets/099657ce-ec45-4eef-a996-856925bf703d" />
+<img width="833" height="203" alt="image" src="https://github.com/user-attachments/assets/099657ce-ec45-4eef-a996-856925bf703d" />
 
    💻 Commands supported by the Chat Field
 Commands for Twitch
