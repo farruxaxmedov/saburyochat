@@ -97,6 +97,7 @@ When **Chat Field** is enabled in Global Settings, you can run moderation and st
 
 > **Note:** TikTok chat commands are not supported.
 >
+
 > ## ❓ Frequently Asked Questions
 
 - **Can I use SaburyoChat just to read my chat?**  
