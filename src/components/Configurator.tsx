@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Copy,
   Check,
@@ -15,13 +15,13 @@ import {
   ChatItem,
   ChatSettings,
   DEFAULT_SETTINGS,
-  Platform,
   PlatformStats,
   Skin,
   LayoutMode,
   AnimationMode,
 } from '../types';
 import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
+import { resolveSendPlatform } from '../utils/platform';
 import { playNotificationSound } from '../utils/sound';
 import { ChatWidget } from './ChatWidget';
 import { StreamerbotToast } from './StreamerbotToast';
@@ -47,14 +47,6 @@ interface Props {
   removeItem: (id: string) => void;
 }
 
-function resolveSendPlatform(settings: ChatSettings): Platform {
-  if (settings.showTwitch) return 'twitch';
-  if (settings.showYouTube) return 'youtube';
-  if (settings.showKick) return 'kick';
-  if (settings.showTikTok) return 'tiktok';
-  return 'twitch';
-}
-
 export const Configurator: React.FC<Props> = ({
   settings,
   onChange,
@@ -77,8 +69,12 @@ export const Configurator: React.FC<Props> = ({
   const handleAddYtEmote = () => {
     const code = window.prompt('Emote code (e.g. :pog:):')?.trim();
     if (!code) return;
-    const url = window.prompt('Emote image URL:')?.trim();
+    const url = window.prompt('Emote image URL (https://...):')?.trim();
     if (!url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      alert('Please enter a valid http:// or https:// image URL.');
+      return;
+    }
     const next = [...ytEmotes, { code, url }];
     setYtEmotes(next);
     try {
@@ -100,6 +96,13 @@ export const Configurator: React.FC<Props> = ({
   const [copied, setCopied] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
   const [availableFonts, setAvailableFonts] = useState<string[]>([
     'DM Sans',
     'Inter',
@@ -144,11 +147,26 @@ export const Configurator: React.FC<Props> = ({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       window.prompt('Copy this URL:', url);
     }
   };
+
+  const handleSendMessage = useCallback(
+    (text: string) => {
+      pushItem({
+        kind: 'message',
+        platform: resolveSendPlatform(settings),
+        username: 'SaburYO',
+        color: '#e2b949',
+        badges: ['BROADCASTER'],
+        text,
+      });
+    },
+    [pushItem, settings]
+  );
 
   const handleReset = () => {
     if (!window.confirm('Reset all settings to factory defaults?')) return;
@@ -1545,16 +1563,7 @@ export const Configurator: React.FC<Props> = ({
           stats={stats}
           isPreview
           onDeleteItem={removeItem}
-          onSendMessage={(text) =>
-            pushItem({
-              kind: 'message',
-              platform: resolveSendPlatform(settings),
-              username: 'SaburYO',
-              color: '#e2b949',
-              badges: ['BROADCASTER'],
-              text,
-            })
-          }
+          onSendMessage={handleSendMessage}
         />
 
         <div className="toast-stack">

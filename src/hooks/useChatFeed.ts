@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { StreamerbotClient } from '@streamerbot/client';
 import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
 import { playNotificationSound } from '../utils/sound';
-import { speakWithSpeakerbot } from '../utils/speakerbot';
+import { speakWithSpeakerbot, disconnectSpeakerbot } from '../utils/speakerbot';
 
 const MAX_ITEMS = 50;
 const DEDUP_WINDOW_MS = 5000;
@@ -125,8 +125,15 @@ export function useChatFeed(settings: ChatSettings) {
   useEffect(() => {
     return () => {
       clearAllHideTimers();
+      disconnectSpeakerbot();
     };
   }, [clearAllHideTimers]);
+
+  useEffect(() => {
+    if (!settings.showSpeakerbot) {
+      disconnectSpeakerbot();
+    }
+  }, [settings.showSpeakerbot]);
 
   const removeItem = useCallback((id: string) => {
     const timer = hideTimersRef.current.get(id);
@@ -617,12 +624,17 @@ export function useChatFeed(settings: ChatSettings) {
     };
   }, [settings.tikfinityDirect, settings.tikfinityPort, settings.showTikTok, pushItem]);
 
+  const pushForcedItem = useCallback(
+    (item: Omit<ChatItem, 'id' | 'timestamp'>) => pushItem(item, { force: true }),
+    [pushItem]
+  );
+
   return {
     items,
     sbConnected,
     tikfinityConnected,
     stats,
-    pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => pushItem(item, { force: true }),
+    pushItem: pushForcedItem,
     removeItem,
   };
 }

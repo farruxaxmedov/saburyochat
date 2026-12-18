@@ -118,3 +118,19 @@ export function speakWithSpeakerbot(
     pendingQueue.push(payload);
   }
 }
+
+export function disconnectSpeakerbot(): void {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  pendingQueue.length = 0;
+  reconnectAttempt = 0;
+  if (activeWs) {
+    const ws = activeWs;
+    activeWs = null;
+    if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+      ws.close();
+    }
+  }
+}

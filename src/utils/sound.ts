@@ -1,6 +1,7 @@
 import { ChatSettings } from '../types';
 
 const DEFAULT_SOUND = 'beep-digital-short';
+const MAX_AUDIO_CACHE = 24;
 
 let lastChatPlayedAt = 0;
 let lastEventPlayedAt = 0;
@@ -19,7 +20,12 @@ function normalizeSoundName(raw: string | undefined): string {
 function getAudioElement(soundName: string): HTMLAudioElement {
   let base = audioCache.get(soundName);
   if (!base) {
+    if (audioCache.size >= MAX_AUDIO_CACHE) {
+      const oldest = audioCache.keys().next().value;
+      if (oldest !== undefined) audioCache.delete(oldest);
+    }
     base = new Audio(`./sounds/${soundName}.mp3`);
+    base.preload = 'auto';
     audioCache.set(soundName, base);
   }
   const instance = base.cloneNode(true) as HTMLAudioElement;

@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { ChatSettings, DEFAULT_SETTINGS, Platform } from './types';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import { ChatSettings, DEFAULT_SETTINGS } from './types';
 import { parseSettingsFromUrl } from './utils/settingsUrl';
-import { Configurator } from './components/Configurator';
+import { resolveSendPlatform } from './utils/platform';
 import { ChatWidget } from './components/ChatWidget';
 import { StreamerbotToast } from './components/StreamerbotToast';
 import { useChatFeed } from './hooks/useChatFeed';
+
+const Configurator = React.lazy(() =>
+  import('./components/Configurator').then((m) => ({ default: m.Configurator }))
+);
 
 const STORAGE_KEY = 'saburyochat_settings_v1';
 
@@ -19,14 +23,6 @@ function normalizeStoredSettings(raw: unknown): ChatSettings {
   return parseSettingsFromUrl(params.toString());
 }
 
-function resolveSendPlatform(settings: ChatSettings): Platform {
-  if (settings.showTwitch) return 'twitch';
-  if (settings.showYouTube) return 'youtube';
-  if (settings.showKick) return 'kick';
-  if (settings.showTikTok) return 'tiktok';
-  return 'twitch';
-}
-
 const WidgetOnlyView: React.FC<{
   settings: ChatSettings;
   items: ReturnType<typeof useChatFeed>['items'];
@@ -35,7 +31,21 @@ const WidgetOnlyView: React.FC<{
   tikfinityConnected: boolean;
   pushItem: ReturnType<typeof useChatFeed>['pushItem'];
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
-}> = ({ settings, items, stats, sbConnected, tikfinityConnected, pushItem, removeItem }) => {
+}> = React.memo(({ settings, items, stats, sbConnected, tikfinityConnected, pushItem, removeItem }) => {
+  const handleSendMessage = useCallback(
+    (text: string) => {
+      pushItem({
+        kind: 'message',
+        platform: resolveSendPlatform(settings),
+        username: 'SaburYO',
+        color: '#e2b949',
+        badges: ['BROADCASTER'],
+        text,
+      });
+    },
+    [pushItem, settings]
+  );
+
   return (
     <>
       <ChatWidget
@@ -43,16 +53,7 @@ const WidgetOnlyView: React.FC<{
         items={items}
         stats={stats}
         onDeleteItem={removeItem}
-        onSendMessage={(text) =>
-          pushItem({
-            kind: 'message',
-            platform: resolveSendPlatform(settings),
-            username: 'SaburYO',
-            color: '#e2b949',
-            badges: ['BROADCASTER'],
-            text,
-          })
-        }
+        onSendMessage={handleSendMessage}
       />
       <div className="toast-stack">
         <StreamerbotToast sbConnected={sbConnected} />
@@ -66,11 +67,10 @@ const WidgetOnlyView: React.FC<{
       </div>
     </>
   );
-};
+});
 
 export const App: React.FC = () => {
-  const params = new URLSearchParams(window.location.search);
-  const isWidgetMode = params.get('mode') === 'widget';
+  const isWidgetMode = new URLSearchParams(window.location.search).get('mode') === 'widget';
 
   const [settings, setSettings] = useState<ChatSettings>(() => {
     if (isWidgetMode) {
@@ -127,16 +127,18 @@ export const App: React.FC = () => {
   }
 
   return (
-    <Configurator
-      settings={settings}
-      onChange={setSettings}
-      items={feed.items}
-      stats={feed.stats}
-      sbConnected={feed.sbConnected}
-      tikfinityConnected={feed.tikfinityConnected}
-      pushItem={feed.pushItem}
-      removeItem={feed.removeItem}
-    />
+    <Suspense fallback={null}>
+      <Configurator
+        settings={settings}
+        onChange={setSettings}
+        items={feed.items}
+        stats={feed.stats}
+        sbConnected={feed.sbConnected}
+        tikfinityConnected={feed.tikfinityConnected}
+        pushItem={feed.pushItem}
+        removeItem={feed.removeItem}
+      />
+    </Suspense>
   );
 };
 
