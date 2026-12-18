@@ -32,11 +32,6 @@ Before you begin, make sure you have the following tools installed and running *
 > **Tip for Donation Alerts:**  
 > To display tips and donations from **StreamElements** or **Streamlabs**, link those services to your Streamer.bot account using the tutorial links inside each platform's section in the [Configurator](https://farruxaxmedov.github.io/saburyochat/).
 
-> **Tip for Donation Alerts:**  
-> To display tips and donations from **StreamElements** or **Streamlabs**, link those services to your Streamer.bot account using the tutorial links inside each platform's section in the [Configurator](https://farruxaxmedov.github.io/saburyochat/).
->
-> 
-## рџ”Љ Setting TTS with Speaker.bot
 
 Want SaburyoChat to read incoming messages and events out loud? Connect **Speaker.bot** in a few quick steps:
 
