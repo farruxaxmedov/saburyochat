@@ -33,7 +33,7 @@ Before you begin, make sure you have the following tools installed and running *
 > To display tips and donations from **StreamElements** or **Streamlabs**, link those services to your Streamer.bot account using the tutorial links inside each platform's section in the [Configurator](https://farruxaxmedov.github.io/saburyochat/).
 
 
-Want SaburyoChat to read incoming messages and events out loud? Connect **Speaker.bot** in a few quick steps:
+
 
 1. **Enable WebSocket Server**  
    In Speaker.bot, open `Settings в†’ WebSocket Server`, click **Start Server**, and check **Auto-Start** so it launches automatically next time.
