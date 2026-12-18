@@ -11,11 +11,20 @@ import {
   Columns3,
   ChevronRight,
 } from 'lucide-react';
-import { ChatSettings, DEFAULT_SETTINGS, Skin, LayoutMode, AnimationMode } from '../types';
+import {
+  ChatItem,
+  ChatSettings,
+  DEFAULT_SETTINGS,
+  Platform,
+  PlatformStats,
+  Skin,
+  LayoutMode,
+  AnimationMode,
+} from '../types';
 import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
+import { playNotificationSound } from '../utils/sound';
 import { ChatWidget } from './ChatWidget';
 import { StreamerbotToast } from './StreamerbotToast';
-import { useChatFeed } from '../hooks/useChatFeed';
 import {
   StreamerbotIcon,
   SpeakerbotIcon,
@@ -30,10 +39,32 @@ import {
 interface Props {
   settings: ChatSettings;
   onChange: (next: ChatSettings) => void;
+  items: ChatItem[];
+  stats: PlatformStats;
+  sbConnected: boolean;
+  tikfinityConnected: boolean;
+  pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => void;
+  removeItem: (id: string) => void;
 }
 
-export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
-  const { items, sbConnected, tikfinityConnected, stats, pushItem, removeItem } = useChatFeed(settings);
+function resolveSendPlatform(settings: ChatSettings): Platform {
+  if (settings.showTwitch) return 'twitch';
+  if (settings.showYouTube) return 'youtube';
+  if (settings.showKick) return 'kick';
+  if (settings.showTikTok) return 'tiktok';
+  return 'twitch';
+}
+
+export const Configurator: React.FC<Props> = ({
+  settings,
+  onChange,
+  items,
+  stats,
+  sbConnected,
+  tikfinityConnected,
+  pushItem,
+  removeItem,
+}) => {
   const [ytEmotes, setYtEmotes] = useState<Array<{ code: string; url: string }>>(() => {
     try {
       const raw = localStorage.getItem('saburyochat_yt_emotes');
@@ -110,9 +141,13 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
 
   const handleCopyUrl = async () => {
     const url = serializeSettingsToUrl(settings);
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this URL:', url);
+    }
   };
 
   const handleReset = () => {
@@ -456,18 +491,6 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
                 </select>
               </div>
 
-              <button
-                type="button"
-                className="btn-secondary btn-full"
-                onClick={() => {
-                  const audio = new Audio(`./sounds/${settings.playSoundFile || 'beep-digital-short'}.mp3`);
-                  audio.volume = Math.min(1, Math.max(0, settings.playSoundVolume));
-                  audio.play().catch(() => {});
-                }}
-              >
-                ▶ Test Sound
-              </button>
-
               <div className="field-row">
                 <label>Volume</label>
                 <input
@@ -510,11 +533,10 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
                 type="button"
                 className="btn-secondary btn-full"
                 onClick={() => {
-                  const audio = new Audio(
-                    `./sounds/${settings.playSoundFile || 'beep-digital-short'}.mp3`
+                  playNotificationSound(
+                    { ...settings, playSound: true, playSoundOnEvents: true, playMsgSilence: 0 },
+                    true
                   );
-                  audio.volume = Math.min(1, Math.max(0, settings.playSoundVolume));
-                  audio.play().catch(() => {});
                   pushItem({
                     platform: 'twitch',
                     kind: 'event',
@@ -1526,7 +1548,7 @@ export const Configurator: React.FC<Props> = ({ settings, onChange }) => {
           onSendMessage={(text) =>
             pushItem({
               kind: 'message',
-              platform: 'twitch',
+              platform: resolveSendPlatform(settings),
               username: 'SaburYO',
               color: '#e2b949',
               badges: ['BROADCASTER'],

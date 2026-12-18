@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
 import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
+import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
 
 interface Props {
   settings: ChatSettings;
@@ -65,6 +66,10 @@ function formatTime(ts: number, ampm: boolean) {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: ampm });
 }
 
+function safeCount(val: number | undefined): number {
+  return typeof val === 'number' && Number.isFinite(val) ? val : 0;
+}
+
 const BADGE_SVG_MAP: Record<string, string> = {
   BROADCASTER: './images/badges/badge-broadcaster.svg',
   MOD: './images/badges/badge-moderator.svg',
@@ -78,13 +83,102 @@ const BADGE_SVG_MAP: Record<string, string> = {
   BOT: './images/badges/badge-bot.svg',
 };
 
-const TIKTOK_EMOJIS = new Set([
-  'congrat', 'heart', 'hi', 'jolliekissingface', 'jolliesatisfied',
-  'jolliespeechless', 'jolliewow', 'laugh', 'laughcry', 'rockycool',
-  'rockyloveit', 'rockyproud', 'rockyserious', 'rosieawkward', 'rosiecute',
-  'rosiedislike', 'rosiekisskiss', 'sageclever', 'sagefulfilled', 'sagemoney',
-  'sagethink', 'thanks', 'thumb', 'wow',
-]);
+const AvatarImg: React.FC<{ src?: string; username: string; fallbackColor: string }> = ({
+  src,
+  username,
+  fallbackColor,
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div className="chat-avatar chat-avatar-fallback" style={{ background: fallbackColor }}>
+        {username.slice(0, 1).toUpperCase()}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={username}
+      className="chat-avatar"
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
+const PlatformLogoImg: React.FC<{
+  src: string;
+  label: string;
+  short: string;
+  color: string;
+  className: string;
+}> = ({ src, label, short, color, className }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
+    return (
+      <span className="platform-tag" style={{ background: color }}>
+        {short}
+      </span>
+    );
+  }
+
+  return <img src={src} alt={label} className={className} onError={() => setFailed(true)} />;
+};
+
+const BadgeImg: React.FC<{ badge: string }> = ({ badge }) => {
+  const [failed, setFailed] = useState(false);
+  const svgPath = BADGE_SVG_MAP[badge.toUpperCase()];
+
+  useEffect(() => {
+    setFailed(false);
+  }, [badge]);
+
+  if (!svgPath || failed) {
+    return <span className="role-badge">{badge}</span>;
+  }
+
+  return (
+    <img
+      src={svgPath}
+      alt={badge}
+      title={badge}
+      className="role-badge-svg"
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
+const TikTokEmoteImg: React.FC<{ emoteKey: string; raw: string }> = ({ emoteKey, raw }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [emoteKey]);
+
+  if (failed) {
+    return <>{raw}</>;
+  }
+
+  return (
+    <img
+      src={`./images/tiktok-emojis/${emoteKey}.png`}
+      alt={raw}
+      className="chat-emote"
+      onError={() => setFailed(true)}
+    />
+  );
+};
 
 function renderMessageText(text: string, platform: Platform): React.ReactNode {
   if (platform !== 'tiktok' || !text.includes('[')) return text;
@@ -94,14 +188,7 @@ function renderMessageText(text: string, platform: Platform): React.ReactNode {
     if (match) {
       const key = match[1].toLowerCase();
       if (TIKTOK_EMOJIS.has(key)) {
-        return (
-          <img
-            key={idx}
-            src={`./images/tiktok-emojis/${key}.png`}
-            alt={part}
-            className="chat-emote"
-          />
-        );
+        return <TikTokEmoteImg key={`${key}-${idx}`} emoteKey={key} raw={part} />;
       }
     }
     return <React.Fragment key={idx}>{part}</React.Fragment>;
@@ -125,6 +212,7 @@ export const ChatWidget: React.FC<Props> = ({
     onSendMessage?.(trimmed);
     setDraft('');
   };
+
   const visiblePlatforms: Platform[] = (['twitch', 'youtube', 'kick', 'tiktok'] as Platform[]).filter((p) => {
     if (p === 'twitch') return settings.showTwitch;
     if (p === 'tiktok') return settings.showTikTok;
@@ -137,11 +225,14 @@ export const ChatWidget: React.FC<Props> = ({
       className={`widget-root skin-${settings.skin} layout-${settings.layout} align-${settings.textAlignment} dir-${settings.newMessagesFrom} ${
         settings.textOutline ? 'has-outline' : ''
       } ${isPreview ? 'is-preview' : ''}`}
-      style={{
-        fontSize: `${settings.fontSize}rem`,
-        fontFamily: settings.fontFamily || 'DM Sans, sans-serif',
-        backgroundColor: hexToRgba(settings.chatBackground, settings.chatBackgroundOpacity),
-      }}
+      style={
+        {
+          fontSize: `${settings.fontSize}rem`,
+          fontFamily: settings.fontFamily || 'DM Sans, sans-serif',
+          '--chat-bg-opacity': settings.chatBackgroundOpacity,
+          '--chat-bg-rgba': hexToRgba(settings.chatBackground, settings.chatBackgroundOpacity),
+        } as React.CSSProperties
+      }
     >
       {settings.showStatsBar && visiblePlatforms.length > 0 && (
         <div className="stats-bar">
@@ -156,16 +247,20 @@ export const ChatWidget: React.FC<Props> = ({
                     color: PLATFORM_META[p].pillText,
                   }}
                 >
-                  <img
+                  <PlatformLogoImg
                     src={PLATFORM_META[p].logo}
-                    alt={PLATFORM_META[p].label}
+                    label={PLATFORM_META[p].label}
+                    short={PLATFORM_META[p].short}
+                    color={PLATFORM_META[p].color}
                     className={`stat-logo stat-logo-${p}`}
                   />
                 </div>
               ))}
               <div className="stat-pill stat-pill-combined">
                 <User size={12} fill="currentColor" />
-                <strong>{visiblePlatforms.reduce((sum, p) => sum + (stats[p] || 0), 0)}</strong>
+                <strong>
+                  {visiblePlatforms.reduce((sum, p) => sum + safeCount(stats?.[p]), 0)}
+                </strong>
               </div>
             </>
           ) : (
@@ -178,23 +273,25 @@ export const ChatWidget: React.FC<Props> = ({
                   color: PLATFORM_META[p].pillText,
                 }}
               >
-                <img
+                <PlatformLogoImg
                   src={PLATFORM_META[p].logo}
-                  alt={PLATFORM_META[p].label}
+                  label={PLATFORM_META[p].label}
+                  short={PLATFORM_META[p].short}
+                  color={PLATFORM_META[p].color}
                   className={`stat-logo stat-logo-${p}`}
                 />
                 <User size={12} fill="currentColor" />
-                <strong>{stats[p]}</strong>
+                <strong>{safeCount(stats?.[p])}</strong>
                 {p === 'youtube' && (
                   <>
                     <ThumbsUp size={12} fill="currentColor" style={{ marginLeft: 3 }} />
-                    <strong>{stats.youtubeLikes}</strong>
+                    <strong>{safeCount(stats?.youtubeLikes)}</strong>
                   </>
                 )}
                 {p === 'tiktok' && (
                   <>
                     <Heart size={12} fill="currentColor" style={{ marginLeft: 3 }} />
-                    <strong>{stats.tiktokLikes}</strong>
+                    <strong>{safeCount(stats?.tiktokLikes)}</strong>
                   </>
                 )}
               </div>
@@ -230,7 +327,7 @@ export const ChatWidget: React.FC<Props> = ({
               style={
                 {
                   '--accent': meta.color,
-                  ...(item.kind === 'event' ? { background: meta.pillBg } : {}),
+                  ...(item.kind === 'event' ? { background: meta.pillBg, color: meta.pillText } : {}),
                 } as React.CSSProperties
               }
             >
@@ -238,7 +335,13 @@ export const ChatWidget: React.FC<Props> = ({
                 <div className="event-card-body">
                   <div className="event-header-line">
                     {settings.showPlatformIcons && (
-                      <img src={meta.logo} alt={meta.label} className="chat-platform-logo" />
+                      <PlatformLogoImg
+                        src={meta.logo}
+                        label={meta.label}
+                        short={meta.short}
+                        color={meta.color}
+                        className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+                      />
                     )}
                     <strong className="event-user">{item.username}</strong>
                     {item.eventTitle && <span className="event-title-text">{item.eventTitle}</span>}
@@ -247,75 +350,60 @@ export const ChatWidget: React.FC<Props> = ({
                 </div>
               ) : (
                 <div className="chat-row">
-                {settings.showAvatars && (
-                  <div className="chat-avatar-col">
-                    {!isGrouped &&
-                      (item.avatar ? (
-                        <img src={item.avatar} alt={item.username} className="chat-avatar" />
-                      ) : (
-                        <div
-                          className="chat-avatar chat-avatar-fallback"
-                          style={{ background: item.color || meta.color }}
-                        >
-                          {item.username.slice(0, 1).toUpperCase()}
-                        </div>
-                      ))}
-                  </div>
-                )}
-
-                <div className="chat-content">
-                  {!isGrouped && (
-                    <div className="chat-header-line">
-                      {settings.showTimestamps && (
-                        <span className="chat-time">{formatTime(item.timestamp, settings.ampm)}</span>
-                      )}
-
-                      {settings.showPlatformIcons && (
-                        <img
-                          src={meta.logo}
-                          alt={meta.label}
-                          className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+                  {settings.showAvatars && (
+                    <div className="chat-avatar-col">
+                      {!isGrouped && (
+                        <AvatarImg
+                          src={item.avatar}
+                          username={item.username}
+                          fallbackColor={item.color || meta.color}
                         />
-                      )}
-
-                      {settings.showBadges &&
-                        item.badges?.map((b) => {
-                          const svgPath = BADGE_SVG_MAP[b.toUpperCase()];
-                          return svgPath ? (
-                            <img
-                              key={b}
-                              src={svgPath}
-                              alt={b}
-                              title={b}
-                              className="role-badge-svg"
-                            />
-                          ) : (
-                            <span key={b} className="role-badge">
-                              {b}
-                            </span>
-                          );
-                        })}
-
-                      <span className="chat-user" style={{ color: item.color || meta.color }}>
-                        {item.username}
-                      </span>
-
-                      {settings.chatModeration && onDeleteItem && (
-                        <button
-                          type="button"
-                          className="mod-btn"
-                          title="Delete message"
-                          onClick={() => onDeleteItem(item.id)}
-                        >
-                          <Trash2 size={12} />
-                        </button>
                       )}
                     </div>
                   )}
 
-                  <div className="chat-text">{renderMessageText(item.text, item.platform)}</div>
+                  <div className="chat-content">
+                    {!isGrouped && (
+                      <div className="chat-header-line">
+                        {settings.showTimestamps && (
+                          <span className="chat-time">{formatTime(item.timestamp, settings.ampm)}</span>
+                        )}
+
+                        {settings.showPlatformIcons && (
+                          <PlatformLogoImg
+                            src={meta.logo}
+                            label={meta.label}
+                            short={meta.short}
+                            color={meta.color}
+                            className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+                          />
+                        )}
+
+                        {settings.showBadges &&
+                          item.badges?.map((b, bIdx) => (
+                            <BadgeImg key={`${b}-${bIdx}`} badge={b} />
+                          ))}
+
+                        <span className="chat-user" style={{ color: item.color || meta.color }}>
+                          {item.username}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="chat-text">{renderMessageText(item.text, item.platform)}</div>
+                  </div>
+
+                  {settings.chatModeration && onDeleteItem && (
+                    <button
+                      type="button"
+                      className="mod-btn"
+                      title="Delete message"
+                      onClick={() => onDeleteItem(item.id)}
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  )}
                 </div>
-              </div>
               )}
             </div>
           );

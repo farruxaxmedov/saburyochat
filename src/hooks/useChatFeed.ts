@@ -4,6 +4,10 @@ import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
 import { playNotificationSound } from '../utils/sound';
 import { speakWithSpeakerbot } from '../utils/speakerbot';
 
+const MAX_ITEMS = 50;
+const DEDUP_WINDOW_MS = 5000;
+const MAX_DEDUP_ENTRIES = 500;
+
 const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
   {
     kind: 'message',
@@ -11,7 +15,7 @@ const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
     username: 'KiraMod',
     color: '#a970ff',
     badges: ['MOD'],
-    text: 'Hey everyone! Saburyochat looks super clean 🔥',
+    text: 'Hey everyone! Saburyochat looks super clean \uD83D\uDD25',
   },
   {
     kind: 'event',
@@ -19,7 +23,7 @@ const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
     username: '@alex_live',
     color: '#ff2c55',
     eventTitle: 'TikTok Gift',
-    text: 'sent 5x Rose 🌹',
+    text: 'sent 5x Rose \uD83C\uDF39',
   },
   {
     kind: 'message',
@@ -35,7 +39,7 @@ const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
     username: 'NeonVibe',
     color: '#53fc18',
     badges: ['VIP'],
-    text: 'Checking in from Kick, stream looks awesome 👍',
+    text: 'Checking in from Kick, stream looks awesome \uD83D\uDC4D',
   },
   {
     kind: 'event',
@@ -43,7 +47,7 @@ const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
     username: 'StreamFan99',
     color: '#9146ff',
     eventTitle: 'New Subscription',
-    text: 'Subscribed at Tier 1 (3 months) 🎉',
+    text: 'Subscribed at Tier 1 (3 months) \uD83C\uDF89',
   },
   {
     kind: 'message',
@@ -51,9 +55,46 @@ const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
     username: '@mira_gg',
     color: '#25f4ee',
     badges: ['FAN'],
-    text: 'What are we playing today? 👀',
+    text: 'What are we playing today? \uD83D\uDC40',
   },
 ];
+
+function extractTwitchBadges(msg: any, d: any): string[] {
+  const badges = new Set<string>();
+  const role = Number(msg?.role ?? d?.user?.role ?? 0);
+  if (role >= 4) badges.add('BROADCASTER');
+  else if (role >= 3) badges.add('MOD');
+  if (msg?.vip || d?.user?.vip || d?.user?.isVip) badges.add('VIP');
+  if (msg?.founder || d?.user?.founder) badges.add('FOUNDER');
+  if (msg?.subscriber || d?.user?.subscriber || d?.user?.isSubscribed) badges.add('SUB');
+
+  const rawList = Array.isArray(msg?.badges)
+    ? msg.badges
+    : Array.isArray(d?.user?.badges)
+    ? d.user.badges
+    : [];
+  for (const b of rawList) {
+    const name = typeof b === 'string' ? b : b?.name || b?.id;
+    if (name && typeof name === 'string') {
+      badges.add(name.toUpperCase());
+    }
+  }
+  return Array.from(badges);
+}
+
+function resolveDonationPlatform(raw: unknown, settings: ChatSettings): Platform {
+  if (typeof raw === 'string') {
+    const lower = raw.toLowerCase();
+    if (lower === 'twitch' || lower === 'youtube' || lower === 'kick' || lower === 'tiktok') {
+      return lower;
+    }
+  }
+  if (settings.showTwitch) return 'twitch';
+  if (settings.showYouTube) return 'youtube';
+  if (settings.showKick) return 'kick';
+  if (settings.showTikTok) return 'tiktok';
+  return 'twitch';
+}
 
 export function useChatFeed(settings: ChatSettings) {
   const [items, setItems] = useState<ChatItem[]>([]);
@@ -68,24 +109,76 @@ export function useChatFeed(settings: ChatSettings) {
     tiktokLikes: 0,
   });
 
-  const removeItem = useCallback((id: string) => {
-    setItems((prev) => prev.filter((x) => x.id !== id));
-  }, []);
-
   const demoIndex = useRef(0);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
+  const hideTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const recentEventsRef = useRef<Map<string, number>>(new Map());
+  const wasDemoRef = useRef(settings.demoMode);
+
+  const clearAllHideTimers = useCallback(() => {
+    hideTimersRef.current.forEach((timer) => clearTimeout(timer));
+    hideTimersRef.current.clear();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearAllHideTimers();
+    };
+  }, [clearAllHideTimers]);
+
+  const removeItem = useCallback((id: string) => {
+    const timer = hideTimersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      hideTimersRef.current.delete(id);
+    }
+    setItems((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+
+  const isDuplicateEvent = useCallback((key: string): boolean => {
+    const now = Date.now();
+    // Prune expired keys
+    recentEventsRef.current.forEach((ts, k) => {
+      if (now - ts > DEDUP_WINDOW_MS) {
+        recentEventsRef.current.delete(k);
+      }
+    });
+    const prev = recentEventsRef.current.get(key);
+    if (prev !== undefined && now - prev < DEDUP_WINDOW_MS) {
+      return true;
+    }
+    if (recentEventsRef.current.size >= MAX_DEDUP_ENTRIES) {
+      const oldestKey = recentEventsRef.current.keys().next().value;
+      if (oldestKey !== undefined) {
+        recentEventsRef.current.delete(oldestKey);
+      }
+    }
+    recentEventsRef.current.delete(key);
+    recentEventsRef.current.set(key, now);
+    return false;
+  }, []);
+
   const pushItem = useCallback(
-    (item: Omit<ChatItem, 'id' | 'timestamp'>) => {
+    (item: Omit<ChatItem, 'id' | 'timestamp'>, options?: { isDemo?: boolean; force?: boolean }) => {
       const current = settingsRef.current;
+      const isDemo = Boolean(options?.isDemo);
+      const force = Boolean(options?.force);
+
+      // Keep demo feed and live events separated unless explicitly forced (e.g. local send/test)
+      if (!force) {
+        if (current.demoMode && !isDemo) return;
+        if (!current.demoMode && isDemo) return;
+      }
+
       const enabled: Record<Platform, boolean> = {
         twitch: current.showTwitch,
         tiktok: current.showTikTok,
         youtube: current.showYouTube,
         kick: current.showKick,
       };
-      if (!enabled[item.platform]) return;
+      if (!force && !enabled[item.platform]) return;
 
       if (current.ignoreCommands && item.kind === 'message' && item.text.trim().startsWith('!')) {
         return;
@@ -107,14 +200,16 @@ export function useChatFeed(settings: ChatSettings) {
         timestamp: Date.now(),
       };
 
-      setItems((prev) => [...prev.slice(-49), full]);
+      setItems((prev) => [...prev.slice(-(MAX_ITEMS - 1)), full]);
       playNotificationSound(current, full.kind === 'event');
       speakWithSpeakerbot(current, full);
 
       if (current.hideAfterSec > 0) {
-        setTimeout(() => {
+        const timer = setTimeout(() => {
+          hideTimersRef.current.delete(full.id);
           setItems((prev) => prev.filter((x) => x.id !== full.id));
         }, current.hideAfterSec * 1000);
+        hideTimersRef.current.set(full.id, timer);
       }
     },
     []
@@ -122,9 +217,17 @@ export function useChatFeed(settings: ChatSettings) {
 
   // Demo mode generator
   useEffect(() => {
-    if (!settings.demoMode) return;
+    if (!settings.demoMode) {
+      if (wasDemoRef.current) {
+        wasDemoRef.current = false;
+        clearAllHideTimers();
+        setItems([]);
+      }
+      return;
+    }
 
-    // Seed initial 3 items
+    wasDemoRef.current = true;
+    clearAllHideTimers();
     setItems([]);
     const seed = DEMO_SAMPLES.slice(0, 3).map((sample, i) => ({
       ...sample,
@@ -137,11 +240,14 @@ export function useChatFeed(settings: ChatSettings) {
     const timer = setInterval(() => {
       const sample = DEMO_SAMPLES[demoIndex.current % DEMO_SAMPLES.length];
       demoIndex.current += 1;
-      pushItem(sample);
+      pushItem(sample, { isDemo: true });
     }, 3200);
 
-    return () => clearInterval(timer);
-  }, [settings.demoMode, pushItem]);
+    return () => {
+      clearInterval(timer);
+      clearAllHideTimers();
+    };
+  }, [settings.demoMode, pushItem, clearAllHideTimers]);
 
   // Streamer.bot WebSocket connection
   useEffect(() => {
@@ -156,6 +262,7 @@ export function useChatFeed(settings: ChatSettings) {
       });
 
       client.on('Twitch.ChatMessage', (payload: any) => {
+        if (!settingsRef.current.showTwitchMessages) return;
         const d = payload?.data;
         const msg = d?.message && typeof d.message === 'object' ? d.message : d;
         if (!msg) return;
@@ -176,12 +283,13 @@ export function useChatFeed(settings: ChatSettings) {
             'TwitchUser',
           avatar: d?.user?.profileImageUrl || msg.avatar || undefined,
           color: msg.color || d?.user?.color || '#a970ff',
-          badges: msg.role >= 3 ? ['MOD'] : msg.subscriber ? ['SUB'] : [],
+          badges: extractTwitchBadges(msg, d),
           text,
         });
       });
 
       client.on('YouTube.Message', (payload: any) => {
+        if (!settingsRef.current.showYouTubeMessages) return;
         const d = payload?.data;
         if (!d) return;
         pushItem({
@@ -195,6 +303,7 @@ export function useChatFeed(settings: ChatSettings) {
       });
 
       client.on('Kick.ChatMessage', (payload: any) => {
+        if (!settingsRef.current.showKickMessages) return;
         const d = payload?.data;
         if (!d) return;
         pushItem({
@@ -373,30 +482,46 @@ export function useChatFeed(settings: ChatSettings) {
 
       // Donation Services
       client.on('StreamElements.Tip', (payload: any) => {
-        if (!settingsRef.current.showStreamelements || !settingsRef.current.showStreamElementsTips) {
-          return;
-        }
+        const current = settingsRef.current;
+        if (!current.showStreamelements || !current.showStreamElementsTips) return;
         const d = payload?.data;
+        const username = d?.username || 'Donor';
+        const amount = d?.amount ?? '';
+        const message = d?.message || '';
+        const eventId = d?.eventId || d?.transactionId || d?.id || d?._id;
+        const dedupKey = eventId
+          ? `se:id:${eventId}`
+          : `se:${username}:${amount}:${message}`;
+        if (isDuplicateEvent(dedupKey)) return;
+
         pushItem({
           kind: 'event',
-          platform: 'twitch',
-          username: d?.username || 'Donor',
-          eventTitle: `tipped ${d?.amount || ''} ${d?.currency || ''}`.trim(),
-          text: d?.message || '',
+          platform: resolveDonationPlatform(d?.provider || d?.platform, current),
+          username,
+          eventTitle: `tipped ${amount} ${d?.currency || ''}`.trim(),
+          text: message,
         });
       });
 
       client.on('Streamlabs.Donation', (payload: any) => {
-        if (!settingsRef.current.showStreamlabs || !settingsRef.current.showStreamlabsDonations) {
-          return;
-        }
+        const current = settingsRef.current;
+        if (!current.showStreamlabs || !current.showStreamlabsDonations) return;
         const d = payload?.data;
+        const username = d?.from || 'Donor';
+        const amount = d?.formattedAmount || d?.amount || '';
+        const message = d?.message || '';
+        const eventId = d?.eventId || d?.transactionId || d?.id || d?._id;
+        const dedupKey = eventId
+          ? `sl:id:${eventId}`
+          : `sl:${username}:${amount}:${message}`;
+        if (isDuplicateEvent(dedupKey)) return;
+
         pushItem({
           kind: 'event',
-          platform: 'twitch',
-          username: d?.from || 'Donor',
-          eventTitle: `donated ${d?.formattedAmount || d?.amount || ''}`.trim(),
-          text: d?.message || '',
+          platform: resolveDonationPlatform(d?.provider || d?.platform, current),
+          username,
+          eventTitle: `donated ${amount}`.trim(),
+          text: message,
         });
       });
     } catch {
@@ -407,9 +532,9 @@ export function useChatFeed(settings: ChatSettings) {
       client?.disconnect();
       setSbConnected(false);
     };
-  }, [settings.demoMode, settings.sbHost, settings.sbPort, settings.sbWss, pushItem]);
+  }, [settings.sbHost, settings.sbPort, settings.sbWss, pushItem, isDuplicateEvent]);
 
-  // Direct TikFinity WebSocket connection (optional bridge for TikTok)
+  // Direct TikFinity WebSocket connection with exponential backoff
   useEffect(() => {
     if (!settings.tikfinityDirect || !settings.showTikTok) {
       setTikfinityConnected(false);
@@ -417,15 +542,43 @@ export function useChatFeed(settings: ChatSettings) {
     }
 
     let ws: WebSocket | null = null;
-    try {
-      ws = new WebSocket(`ws://localhost:${settings.tikfinityPort}`);
-      ws.onopen = () => setTikfinityConnected(true);
-      ws.onclose = () => setTikfinityConnected(false);
-      ws.onerror = () => setTikfinityConnected(false);
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let disposed = false;
+    let attempt = 0;
+
+    const connect = () => {
+      if (disposed) return;
+
+      // In strict HTTPS contexts without localhost exception, ws:// may throw SecurityError
+      try {
+        ws = new WebSocket(`ws://localhost:${settings.tikfinityPort}`);
+      } catch {
+        setTikfinityConnected(false);
+        return;
+      }
+
+      ws.onopen = () => {
+        attempt = 0;
+        setTikfinityConnected(true);
+      };
+
+      ws.onclose = () => {
+        setTikfinityConnected(false);
+        if (disposed) return;
+        const delay = Math.min(30000, 1000 * Math.pow(2, attempt));
+        attempt += 1;
+        reconnectTimer = setTimeout(connect, delay);
+      };
+
+      ws.onerror = () => {
+        setTikfinityConnected(false);
+      };
+
       ws.onmessage = (ev) => {
         try {
           const parsed = JSON.parse(ev.data);
           if (parsed.event === 'chat' && parsed.data) {
+            if (!settingsRef.current.showTikTokMessages) return;
             pushItem({
               kind: 'message',
               platform: 'tiktok',
@@ -434,13 +587,14 @@ export function useChatFeed(settings: ChatSettings) {
               text: parsed.data.comment || '',
             });
           } else if (parsed.event === 'gift' && parsed.data) {
+            if (!settingsRef.current.showTikTokGifts) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
               username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
               color: '#ff2c55',
-              eventTitle: 'Подарок TikTok',
-              text: `отправил ${parsed.data.repeatCount || 1}x ${parsed.data.giftName || 'Gift'} 🎁`,
+              eventTitle: 'TikTok Gift',
+              text: `sent ${parsed.data.repeatCount || 1}x ${parsed.data.giftName || 'Gift'} \uD83C\uDF81`,
             });
           } else if (parsed.event === 'roomUser' && typeof parsed.data?.viewerCount === 'number') {
             setStats((prev) => ({ ...prev, tiktok: parsed.data.viewerCount }));
@@ -451,15 +605,24 @@ export function useChatFeed(settings: ChatSettings) {
           // ignore malformed frames
         }
       };
-    } catch {
-      setTikfinityConnected(false);
-    }
+    };
+
+    connect();
 
     return () => {
+      disposed = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       ws?.close();
       setTikfinityConnected(false);
     };
-  }, [settings.demoMode, settings.tikfinityDirect, settings.tikfinityPort, settings.showTikTok, pushItem]);
+  }, [settings.tikfinityDirect, settings.tikfinityPort, settings.showTikTok, pushItem]);
 
-  return { items, sbConnected, tikfinityConnected, stats, pushItem, removeItem };
+  return {
+    items,
+    sbConnected,
+    tikfinityConnected,
+    stats,
+    pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => pushItem(item, { force: true }),
+    removeItem,
+  };
 }

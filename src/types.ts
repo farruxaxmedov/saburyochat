@@ -3,6 +3,8 @@ export type Platform = 'twitch' | 'tiktok' | 'youtube' | 'kick';
 export type Skin = 'neon-glass' | 'minimal' | 'bubbles' | 'cyber' | 'kimballs' | 'nutting' | 'star-wars';
 export type LayoutMode = 'vertical' | 'one-line' | 'horizontal';
 export type AnimationMode = 'none' | 'slideUp' | 'fadeIn' | 'popIn';
+export type TextAlignment = 'ltr' | 'rtl' | 'cc';
+export type NewMessagesFrom = 'btt' | 'ttb' | 'twitch-chat';
 
 export interface ChatSettings {
   // Connection
@@ -29,7 +31,7 @@ export interface ChatSettings {
   playSoundOnChat: boolean;
   playSoundOnEvents: boolean;
   playSoundFile: string;
-  playSoundVolume: number;
+  playSoundVolume: number; // 0.0 to 1.0
   playMsgBatch: number;
   playMsgSilence: number;
   highlightMessages: boolean;
@@ -116,8 +118,8 @@ export interface ChatSettings {
   textOutline: boolean;
   chatBackground: string;
   chatBackgroundOpacity: number;
-  textAlignment: 'ltr' | 'rtl' | 'cc';
-  newMessagesFrom: 'btt' | 'ttb' | 'twitch-chat';
+  textAlignment: TextAlignment;
+  newMessagesFrom: NewMessagesFrom;
   showTimestamps: boolean;
   showPlatformIcons: boolean;
   showBadges: boolean;
@@ -153,7 +155,7 @@ export const DEFAULT_SETTINGS: ChatSettings = {
   showAvatars: true,
   ampm: false,
   ignoreCommands: true,
-  ignoreChatters: 'Streamlabs,Streamelements',
+  ignoreChatters: 'streamlabs,streamelements',
   combineViewers: false,
   chatModeration: false,
   chatField: false,

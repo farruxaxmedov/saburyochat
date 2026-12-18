@@ -601,6 +601,7 @@ details[open] .chev {
   justify-content: flex-end;
   gap: 12px;
   position: relative;
+  background-color: var(--chat-bg-rgba, transparent);
 }
 
 .widget-root.is-preview {

@@ -1,6 +1,31 @@
 import { ChatSettings } from '../types';
 
-let lastPlayedAt = 0;
+const DEFAULT_SOUND = 'beep-digital-short';
+
+let lastChatPlayedAt = 0;
+let lastEventPlayedAt = 0;
+
+const audioCache = new Map<string, HTMLAudioElement>();
+
+function normalizeSoundName(raw: string | undefined): string {
+  const cleaned = (raw || '')
+    .trim()
+    .replace(/\.\./g, '')
+    .replace(/[/\\]/g, '')
+    .replace(/\.mp3$/i, '');
+  return cleaned || DEFAULT_SOUND;
+}
+
+function getAudioElement(soundName: string): HTMLAudioElement {
+  let base = audioCache.get(soundName);
+  if (!base) {
+    base = new Audio(`./sounds/${soundName}.mp3`);
+    audioCache.set(soundName, base);
+  }
+  const instance = base.cloneNode(true) as HTMLAudioElement;
+  instance.currentTime = 0;
+  return instance;
+}
 
 export function playNotificationSound(settings: ChatSettings, isEvent: boolean): void {
   if (!settings.playSound) return;
@@ -9,13 +34,28 @@ export function playNotificationSound(settings: ChatSettings, isEvent: boolean):
 
   const now = Date.now();
   const silenceMs = Math.max(0, settings.playMsgSilence) * 1000;
+  const lastPlayedAt = isEvent ? lastEventPlayedAt : lastChatPlayedAt;
+
   if (silenceMs > 0 && now - lastPlayedAt < silenceMs) return;
 
-  lastPlayedAt = now;
-  const file = settings.playSoundFile || 'beep-digital-short';
-  const audio = new Audio(`./sounds/${file}.mp3`);
-  audio.volume = Math.min(1, Math.max(0, settings.playSoundVolume));
+  if (isEvent) {
+    lastEventPlayedAt = now;
+  } else {
+    lastChatPlayedAt = now;
+  }
+
+  const volume = Math.min(1, Math.max(0, settings.playSoundVolume));
+  const soundName = normalizeSoundName(settings.playSoundFile);
+  const audio = getAudioElement(soundName);
+  audio.volume = volume;
+
   audio.play().catch(() => {
-    // Ignore autoplay restrictions before user interaction
+    if (soundName !== DEFAULT_SOUND) {
+      const fallback = getAudioElement(DEFAULT_SOUND);
+      fallback.volume = volume;
+      fallback.play().catch(() => {
+        // Ignore autoplay restrictions before user interaction
+      });
+    }
   });
 }
