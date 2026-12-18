@@ -1,8 +1,10 @@
-<img width="305" height="99" alt="image" src="https://github.com/user-attachments/assets/c67c14e0-80ed-4765-a744-2fb98aa8af54" />
+<img width="197" height="57" alt="image" src="https://github.com/user-attachments/assets/446173e6-b895-41eb-8a49-f02304bbedcc" />
+
 
 A chat & events overlay/tool for Twitch, YouTube, TikTok, Kick, Streamlabs, StreamElements
 
-<img width="1914" height="912" alt="image" src="https://github.com/user-attachments/assets/4c34e590-f993-436a-b917-a42f0487fa71" />
+<img width="1912" height="907" alt="image" src="https://github.com/user-attachments/assets/826233f6-85c4-40fc-af3a-f72e75ae3443" />
+
 
 
 ## 🚀 Setup Guide
