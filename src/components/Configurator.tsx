@@ -206,7 +206,7 @@ export const Configurator: React.FC<Props> = ({
       <aside className="sidebar">
         <div className="sidebar-header-centered">
           <div className="brand-pill">
-            Saburyo<span>chat</span>
+            SaburYO<span>chat</span>
           </div>
           <p className="brand-subtitle">
             Multistream chat &amp; events widget for OBS
