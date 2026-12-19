@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Copy,
   Check,
   Upload,
   RotateCcw,
@@ -10,6 +9,12 @@ import {
   List,
   Columns3,
   ChevronRight,
+  Sparkles,
+  Link2,
+  MessageSquare,
+  Gift,
+  Bell,
+  Zap,
 } from 'lucide-react';
 import {
   ChatItem,
@@ -214,18 +219,25 @@ export const Configurator: React.FC<Props> = ({
         </div>
 
         <div className="sidebar-scroll">
+          <div className="section-label">
+            <span>INTEGRATIONS</span>
+          </div>
+
           {/* Streamer.bot */}
           <details className="panel" open>
             <summary className="panel-title">
               <span className="title-left">
-                <StreamerbotIcon /> Streamer.bot
+                <StreamerbotIcon />
+                <span className="title-meta">
+                  <span className="title-name">Streamer.bot</span>
+                  <span className={`title-status ${sbConnected ? 'is-on' : 'is-off'}`}>
+                    <span className={`status-dot-sm ${sbConnected ? 'ok' : 'off'}`} />
+                    {sbConnected ? 'Connected' : 'Disconnected'}
+                  </span>
+                </span>
               </span>
               <span className="title-right">
-                <span
-                  className={`status-dot ${sbConnected ? 'ok' : 'off'}`}
-                  title={sbConnected ? 'Connected' : 'Disconnected'}
-                />
-                <ChevronRight size={15} className="chev" />
+                <ChevronRight size={16} className="chev" />
               </span>
             </summary>
 
@@ -267,7 +279,14 @@ export const Configurator: React.FC<Props> = ({
           <details className="panel">
             <summary className="panel-title">
               <span className="title-left">
-                <SpeakerbotIcon /> Speaker.bot
+                <SpeakerbotIcon />
+                <span className="title-meta">
+                  <span className="title-name">Speaker.bot</span>
+                  <span className={`title-status ${settings.showSpeakerbot ? 'is-on' : 'is-off'}`}>
+                    <span className={`status-dot-sm ${settings.showSpeakerbot ? 'ok' : 'off'}`} />
+                    {settings.showSpeakerbot ? 'Enabled' : 'Disabled'}
+                  </span>
+                </span>
               </span>
               <span className="title-right" onClick={(e) => e.stopPropagation()}>
                 <label className="switch">
@@ -278,7 +297,7 @@ export const Configurator: React.FC<Props> = ({
                   />
                   <span className="slider" />
                 </label>
-                <ChevronRight size={15} className="chev" />
+                <ChevronRight size={16} className="chev" />
               </span>
             </summary>
             <div className="panel-body">
@@ -385,14 +404,23 @@ export const Configurator: React.FC<Props> = ({
             </div>
           </details>
 
+          <div className="section-label">
+            <span>SETTINGS &amp; CUSTOMIZATION</span>
+          </div>
+
           {/* Global Settings */}
           <details className="panel">
             <summary className="panel-title">
               <span className="title-left">
-                <Settings size={15} className="icon-gear" /> Global Settings
+                <Settings size={22} className="icon-gear" />
+                <span className="title-meta">
+                  <span className="title-name">Global Settings</span>
+                  <span className="title-sub">General, Events &amp; Filters</span>
+                </span>
               </span>
               <span className="title-right">
-                <ChevronRight size={15} className="chev" />
+                <span className="configured-pill">Configured</span>
+                <ChevronRight size={16} className="chev" />
               </span>
             </summary>
             <div className="panel-body" style={{ '--switch-color': '#eab308' } as React.CSSProperties}>
@@ -808,10 +836,15 @@ export const Configurator: React.FC<Props> = ({
           <details className="panel">
             <summary className="panel-title">
               <span className="title-left">
-                <Sliders size={15} className="icon-style" /> Visual Styles
+                <Sliders size={22} className="icon-style" />
+                <span className="title-meta">
+                  <span className="title-name">Visual Styles</span>
+                  <span className="title-sub">Theme: Black &amp; Gold • Skin: {settings.skin}</span>
+                </span>
               </span>
               <span className="title-right">
-                <ChevronRight size={15} className="chev" />
+                <Sparkles size={18} className="icon-sparkle" />
+                <ChevronRight size={16} className="chev" />
               </span>
             </summary>
             <div className="panel-body" style={{ '--switch-color': '#fb714c' } as React.CSSProperties}>
@@ -998,16 +1031,27 @@ export const Configurator: React.FC<Props> = ({
             </div>
           </details>
 
+          <div className="section-label">
+            <span>STREAMING PLATFORMS</span>
+          </div>
+
           {/* Platforms */}
+          <div className="panel-grid-2">
           {platforms.map((p) => (
-            <details key={p.key} className="panel">
+            <details key={p.key} className="panel panel-compact">
               <summary className="panel-title">
                 <span className="title-left">
                   {p.icon}
-                  {p.label}
+                  <span className="title-meta">
+                    <span className="title-name">{p.label}</span>
+                    <span className={`title-status ${settings[p.key] ? 'is-on' : 'is-off'}`}>
+                      <span className={`status-dot-sm ${settings[p.key] ? 'ok' : 'off'}`} />
+                      {settings[p.key] ? 'Enabled' : 'Off'}
+                    </span>
+                  </span>
                 </span>
                 <span className="title-right" onClick={(e) => e.stopPropagation()}>
-                  <label className="switch" style={{ '--switch-color': p.color } as React.CSSProperties}>
+                  <label className="switch">
                     <input
                       type="checkbox"
                       checked={settings[p.key]}
@@ -1417,16 +1461,28 @@ export const Configurator: React.FC<Props> = ({
               </div>
             </details>
           ))}
+          </div>
 
+          <div className="section-label">
+            <span>ALERTS &amp; SERVICES</span>
+          </div>
+
+          <div className="panel-grid-2">
           {/* Streamelements */}
-          <details className="panel">
+          <details className="panel panel-compact">
             <summary className="panel-title">
               <span className="title-left">
                 <StreamElementsIcon />
-                Streamelements
+                <span className="title-meta">
+                  <span className="title-name">StreamElements</span>
+                  <span className={`title-status ${settings.showStreamelements ? 'is-on' : 'is-off'}`}>
+                    <span className={`status-dot-sm ${settings.showStreamelements ? 'ok' : 'off'}`} />
+                    {settings.showStreamelements ? 'Enabled' : 'Off'}
+                  </span>
+                </span>
               </span>
               <span className="title-right" onClick={(e) => e.stopPropagation()}>
-                <label className="switch" style={{ '--switch-color': '#2563eb' } as React.CSSProperties}>
+                <label className="switch">
                   <input
                     type="checkbox"
                     checked={settings.showStreamelements}
@@ -1469,14 +1525,20 @@ export const Configurator: React.FC<Props> = ({
           </details>
 
           {/* Streamlabs */}
-          <details className="panel">
+          <details className="panel panel-compact">
             <summary className="panel-title">
               <span className="title-left">
                 <StreamlabsIcon />
-                Streamlabs
+                <span className="title-meta">
+                  <span className="title-name">Streamlabs</span>
+                  <span className={`title-status ${settings.showStreamlabs ? 'is-on' : 'is-off'}`}>
+                    <span className={`status-dot-sm ${settings.showStreamlabs ? 'ok' : 'off'}`} />
+                    {settings.showStreamlabs ? 'Enabled' : 'Off'}
+                  </span>
+                </span>
               </span>
               <span className="title-right" onClick={(e) => e.stopPropagation()}>
-                <label className="switch" style={{ '--switch-color': '#5eead4' } as React.CSSProperties}>
+                <label className="switch">
                   <input
                     type="checkbox"
                     checked={settings.showStreamlabs}
@@ -1517,12 +1579,84 @@ export const Configurator: React.FC<Props> = ({
               </div>
             </div>
           </details>
+          </div>
+
+          <div className="section-label">
+            <span>TEST EVENTS</span>
+          </div>
+
+          <div className="test-events-row">
+            <button
+              type="button"
+              className="test-event-btn"
+              onClick={() =>
+                pushItem({
+                  kind: 'message',
+                  platform: resolveSendPlatform(settings),
+                  username: 'SaburYO',
+                  color: '#e2b949',
+                  badges: ['BROADCASTER'],
+                  text: 'Test message from SaburYO Chat! \uD83D\uDD25',
+                })
+              }
+            >
+              <MessageSquare size={14} /> Test Msg
+            </button>
+            <button
+              type="button"
+              className="test-event-btn"
+              onClick={() =>
+                pushItem({
+                  kind: 'event',
+                  platform: 'tiktok',
+                  username: '@alex_live',
+                  eventTitle: 'TikTok Gift',
+                  text: 'sent 5x Rose \uD83C\uDF39',
+                })
+              }
+            >
+              <Gift size={14} /> Test Gift
+            </button>
+            <button
+              type="button"
+              className="test-event-btn"
+              onClick={() =>
+                pushItem({
+                  kind: 'event',
+                  platform: resolveSendPlatform(settings),
+                  username: 'NewViewer',
+                  eventTitle: 'followed the channel',
+                  text: '',
+                })
+              }
+            >
+              <Bell size={14} /> Test Follow
+            </button>
+            <button
+              type="button"
+              className="test-event-btn"
+              onClick={() =>
+                pushItem({
+                  kind: 'event',
+                  platform: 'twitch',
+                  username: 'StreamFan99',
+                  eventTitle: 'New Subscription',
+                  text: 'Subscribed at Tier 1 (3 months) \uD83C\uDF89',
+                })
+              }
+            >
+              <Zap size={14} /> Test Sub
+            </button>
+          </div>
         </div>
         <div className="sidebar-footer">
           <div className="sidebar-footer-actions">
-            <button className="btn-secondary" onClick={handleCopyUrl}>
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? 'Copied!' : 'Copy URL'}
+            <button className="btn-gold" onClick={handleCopyUrl}>
+              <span className="btn-gold-main">
+                {copied ? <Check size={16} /> : <Link2 size={16} />}
+                {copied ? 'COPIED!' : 'COPY WIDGET URL'}
+              </span>
+              <span className="btn-gold-sub">Copy to OBS Browser Source</span>
             </button>
             <button className="btn-secondary" onClick={() => setImportOpen(true)}>
               <Upload size={15} /> Import Settings
