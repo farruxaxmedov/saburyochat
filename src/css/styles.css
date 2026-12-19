@@ -90,15 +90,16 @@ body,
 }
 
 .brand-pill span {
-  background: linear-gradient(135deg, #9146ff, #6d28d9);
-  color: #ffffff;
+  background: linear-gradient(135deg, #c9972c 0%, #f1cf6f 50%, #d4a63a 100%);
+  color: #14120c;
   font-size: 16px;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 8px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  box-shadow: 0 4px 14px rgba(145, 70, 255, 0.35);
+  border: 1px solid rgba(255, 232, 163, 0.5);
+  box-shadow: 0 4px 14px rgba(226, 185, 73, 0.3);
 }
 
 .brand-subtitle {
