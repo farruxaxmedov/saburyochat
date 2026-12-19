@@ -10,8 +10,8 @@ A chat & events overlay/tool for Twitch, YouTube, TikTok, Kick, Streamlabs, Stre
 
 
 
-
-## 🚀 Setup Guide ##
+##
+## 🚀 Setup Guide 
 
 Before you begin, make sure you have the following tools installed and running **on the same PC** as OBS:
 
@@ -34,7 +34,7 @@ Before you begin, make sure you have the following tools installed and running *
 > **Tip for Donation Alerts:**  
 > For Streamlabs, StreamElements, Patreon, TipeeeStream, Ko-Fi and Fourthwall, you need to connect them to your Streamer.Bot account to their website. Follow the tutorial links in each section presented in the [Settings Page](https://farruxaxmedov.github.io/saburyochat/).
 >
-
+###
 ## 🔊 Setting TTS with Speaker.bot
 
 Want SaburyoChat to read incoming messages and events out loud? Connect **Speaker.bot** in a few quick steps:
@@ -51,7 +51,7 @@ Want SaburyoChat to read incoming messages and events out loud? Connect **Speake
    Select the newly created alias in the left panel, pick your desired voice under **Speak!** (for example, *Microsoft Zira Desktop* on Sapi5), and click **Add**.
 6. **Link the Alias**  
    Type that exact alias name into the **Voice Alias** field in SaburyoChat, enable **Chat Read** / **Events Read**, and you're ready to go!
-
+##
 ## 💬 Sending Messages to TikTok
 
 To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, link TikFinity to Streamer.bot:
@@ -67,11 +67,11 @@ To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, lin
    Go to `Chatbot → Streamer.Bot Messages` in TikFinity and check **Allow Streamer.Bot to push messages to TikFinity**.
 
    <img width="1012" height="245" alt="image" src="https://github.com/user-attachments/assets/0d5fdd4e-7400-4a9d-9381-ac9fa242f6c9" />
-
+##
 ## 💻 Chat Field Commands
 
 When **Chat Field** is enabled in Global Settings, you can run moderation and stream commands directly from the input box:
-
+##
 ### Twitch
 - `/me <message>` — Send an action message
 - `/clip` — Create a stream clip
@@ -103,7 +103,7 @@ When **Chat Field** is enabled in Global Settings, you can run moderation and st
 
 > **Note:** TikTok chat commands are not supported.
 >
-
+  ##
 > ## ❓ Frequently Asked Questions
 
 - **Can I use SaburyoChat just to read my chat?**  
