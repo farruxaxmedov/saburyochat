@@ -32,7 +32,7 @@ Before you begin, make sure you have the following tools installed and running *
    Paste the copied link into a **Browser Source** (or **Custom Browser Dock**) in OBS Studio — or keep it open in any browser to read your multistream chat. ✨
 
 > **Tip for Donation Alerts:**  
-> To display tips and donations from **StreamElements** or **Streamlabs**, link those services to your Streamer.bot account using the tutorial links inside each platform's section in the [Configurator](https://farruxaxmedov.github.io/saburyochat/).
+> For Streamlabs, StreamElements, Patreon, TipeeeStream, Ko-Fi and Fourthwall, you need to connect them to your Streamer.Bot account to their website. Follow the tutorial links in each section presented in the Settings Page..
 >
 
 ## 🔊 Setting TTS with Speaker.bot
@@ -52,7 +52,7 @@ Want SaburyoChat to read incoming messages and events out loud? Connect **Speake
 6. **Link the Alias**  
    Type that exact alias name into the **Voice Alias** field in SaburyoChat, enable **Chat Read** / **Events Read**, and you're ready to go!
 
-   ## 💬 Replying to TikTok Chat
+## 💬 Sending Messages to TikTok
 
 To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, link TikFinity to Streamer.bot:
 
@@ -68,7 +68,7 @@ To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, lin
 
    <img width="1012" height="245" alt="image" src="https://github.com/user-attachments/assets/0d5fdd4e-7400-4a9d-9381-ac9fa242f6c9" />
 
-   ## 💻 Chat Field Commands
+## 💻 Chat Field Commands
 
 When **Chat Field** is enabled in Global Settings, you can run moderation and stream commands directly from the input box:
 
