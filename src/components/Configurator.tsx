@@ -9,7 +9,6 @@ import {
   List,
   Columns3,
   ChevronRight,
-  Sparkles,
   Link2,
   MessageSquare,
   Gift,
@@ -419,7 +418,6 @@ export const Configurator: React.FC<Props> = ({
                 </span>
               </span>
               <span className="title-right">
-                <span className="configured-pill">Configured</span>
                 <ChevronRight size={16} className="chev" />
               </span>
             </summary>
@@ -843,7 +841,6 @@ export const Configurator: React.FC<Props> = ({
                 </span>
               </span>
               <span className="title-right">
-                <Sparkles size={18} className="icon-sparkle" />
                 <ChevronRight size={16} className="chev" />
               </span>
             </summary>
