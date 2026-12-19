@@ -61,12 +61,12 @@ To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, lin
 2. **Connect to Streamer.bot**  
    Navigate to `Setup → Streamer.Bot Connection`, enter the **Address** (`127.0.0.1`) and **Port** (`8080`) of your Streamer.bot WebSocket server, and click **Test Connection**.
 
-   <img width="1007" height="478" alt="image" src="https://github.com/user-attachments/assets/0b2d9ad6-b6fa-41c1-a58f-df3a3c5a520b" />
+<img width="1007" height="478" alt="image" src="https://github.com/user-attachments/assets/0b2d9ad6-b6fa-41c1-a58f-df3a3c5a520b" />
 
 3. **Allow Outgoing Messages**  
    Go to `Chatbot → Streamer.Bot Messages` in TikFinity and check **Allow Streamer.Bot to push messages to TikFinity**.
 
-   <img width="1012" height="245" alt="image" src="https://github.com/user-attachments/assets/0d5fdd4e-7400-4a9d-9381-ac9fa242f6c9" />
+<img width="1012" height="245" alt="image" src="https://github.com/user-attachments/assets/0d5fdd4e-7400-4a9d-9381-ac9fa242f6c9" />
 ##
 ## 💻 Chat Field Commands
 
