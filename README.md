@@ -1,10 +1,12 @@
-<img width="222" height="61" alt="image" src="https://github.com/user-attachments/assets/edacff11-f6cd-4fa0-be1e-5400d8cf3340" />
+<img width="282" height="87" alt="image" src="https://github.com/user-attachments/assets/d935634e-6478-49ce-b3d3-3bf5f3cbabe7" />
+
 
 
 
 A chat & events overlay/tool for Twitch, YouTube, TikTok, Kick, Streamlabs, StreamElements
 
-<img width="1913" height="909" alt="image" src="https://github.com/user-attachments/assets/9f9fd19b-8647-4b38-b504-5b44ef733748" />
+<img width="1916" height="909" alt="image" src="https://github.com/user-attachments/assets/6c9d9ef8-02fa-4d27-9f28-03a1af6e4129" />
+
 
 
 
