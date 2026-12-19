@@ -32,7 +32,7 @@ Before you begin, make sure you have the following tools installed and running *
    Paste the copied link into a **Browser Source** (or **Custom Browser Dock**) in OBS Studio — or keep it open in any browser to read your multistream chat. ✨
 
 > **Tip for Donation Alerts:**  
-> For Streamlabs, StreamElements, Patreon, TipeeeStream, Ko-Fi and Fourthwall, you need to connect them to your Streamer.Bot account to their website. Follow the tutorial links in each section presented in the [Settings Page](https://farruxaxmedov.github.io/saburyochat/).
+> For Streamlabs, StreamElements, you need to connect them to your Streamer.Bot account to their website. Follow the tutorial links in each section presented in the [Settings Page](https://farruxaxmedov.github.io/saburyochat/).
 >
 ###
 ## 🔊 Setting TTS with Speaker.bot
