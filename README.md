@@ -8,10 +8,10 @@ A chat & events overlay/tool for Twitch, YouTube, TikTok, Kick, Streamlabs, Stre
 <img width="1916" height="909" alt="image" src="https://github.com/user-attachments/assets/6c9d9ef8-02fa-4d27-9f28-03a1af6e4129" />
 
 
-##
 
 
-## 🚀 Setup Guide
+
+## 🚀 Setup Guide ##
 
 Before you begin, make sure you have the following tools installed and running **on the same PC** as OBS:
 
