@@ -210,8 +210,28 @@ export const Configurator: React.FC<Props> = ({
             SaburYO<span>chat</span>
           </div>
           <p className="brand-subtitle">
-            Multistream chat &amp; events widget for OBS
+            {tr(
+              settings.lang,
+              'Multistream chat & events widget for OBS',
+              'Мультистрим-виджет чата и событий для OBS'
+            )}
           </p>
+          <div className="lang-quick-switch">
+            <button
+              type="button"
+              className={settings.lang === 'en' ? 'active' : ''}
+              onClick={() => set('lang', 'en')}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={settings.lang === 'ru' ? 'active' : ''}
+              onClick={() => set('lang', 'ru')}
+            >
+              RU
+            </button>
+          </div>
         </div>
 
         <div className="sidebar-scroll">
@@ -241,7 +261,7 @@ export const Configurator: React.FC<Props> = ({
 
             <div className="panel-body">
               <div className="field-row">
-                <label>Server IP</label>
+                <label>{tr(settings.lang, 'Server IP', 'IP сервера')}</label>
                 <input
                   value={settings.sbHost}
                   onChange={(e) => set('sbHost', e.target.value)}
@@ -249,7 +269,7 @@ export const Configurator: React.FC<Props> = ({
                 />
               </div>
               <div className="field-row">
-                <label>Port</label>
+                <label>{tr(settings.lang, 'Port', 'Порт')}</label>
                 <input
                   type="number"
                   value={settings.sbPort}
@@ -258,8 +278,14 @@ export const Configurator: React.FC<Props> = ({
               </div>
               <div className="field-row">
                 <div className="field-info">
-                  <label>Secure Connection (WSS)</label>
-                  <small>Enable only if Streamer.bot is on a remote HTTPS/TLS server.</small>
+                  <label>{tr(settings.lang, 'Secure Connection (WSS)', 'Защищённое соединение (WSS)')}</label>
+                  <small>
+                    {tr(
+                      settings.lang,
+                      'Enable only if Streamer.bot is on a remote HTTPS/TLS server.',
+                      'Включайте только если Streamer.bot запущен на удалённом HTTPS/TLS-сервере.'
+                    )}
+                  </small>
                 </div>
                 <label className="switch">
                   <input
@@ -425,8 +451,14 @@ export const Configurator: React.FC<Props> = ({
             <div className="panel-body" style={{ '--switch-color': '#eab308' } as React.CSSProperties}>
               <div className="field-row">
                 <div className="field-info">
-                  <label>Demonstration Mode</label>
-                  <small>Starts Saburyochat in test mode, throwing random messages and events</small>
+                  <label>{tr(settings.lang, 'Demonstration Mode', 'Демо-режим')}</label>
+                  <small>
+                    {tr(
+                      settings.lang,
+                      'Starts Saburyochat in test mode, throwing random messages and events',
+                      'Запускает тестовые сообщения и события в предпросмотре'
+                    )}
+                  </small>
                 </div>
                 <label className="switch">
                   <input
@@ -442,8 +474,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Language</label>
-                  <small>Set Saburyochat&apos;s language.</small>
+                  <label>{tr(settings.lang, 'Language', 'Язык интерфейса')}</label>
+                  <small>{tr(settings.lang, "Set Saburyochat's language.", 'Выберите язык SaburyoChat.')}</small>
                 </div>
                 <select value={settings.lang} onChange={(e) => set('lang', e.target.value)}>
                   <option value="en">English</option>
@@ -459,8 +491,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Scroll Bar</label>
-                  <small>Adds a Scrollbar</small>
+                  <label>{tr(settings.lang, 'Scroll Bar', 'Полоса прокрутки')}</label>
+                  <small>{tr(settings.lang, 'Adds a Scrollbar', 'Показывать скроллбар в ленте')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -476,8 +508,14 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Sound Notifications</label>
-                  <small>Plays an audio notification for each new message.</small>
+                  <label>{tr(settings.lang, 'Sound Notifications', 'Звуковые уведомления')}</label>
+                  <small>
+                    {tr(
+                      settings.lang,
+                      'Plays an audio notification for each new message.',
+                      'Проигрывает звук при каждом новом сообщении.'
+                    )}
+                  </small>
                 </div>
                 <label className="switch">
                   <input
@@ -851,8 +889,8 @@ export const Configurator: React.FC<Props> = ({
             <div className="panel-body" style={{ '--switch-color': '#fb714c' } as React.CSSProperties}>
               <div className="field-row">
                 <div className="field-info">
-                  <label>Skins</label>
-                  <small>Changes Saburyochat visuals using &quot;SKINS&quot;</small>
+                  <label>{tr(settings.lang, 'Skins', 'Скины')}</label>
+                  <small>{tr(settings.lang, 'Changes Saburyochat visuals using "SKINS"', 'Меняет оформление чата')}</small>
                 </div>
                 <select
                   value={settings.skin}
@@ -870,8 +908,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Font Family</label>
-                  <small>Changes Saburyochat&apos;s font</small>
+                  <label>{tr(settings.lang, 'Font Family', 'Шрифт')}</label>
+                  <small>{tr(settings.lang, "Changes Saburyochat's font", 'Меняет шрифт сообщений')}</small>
                 </div>
                 <input
                   list="font-family-list"
@@ -1497,7 +1535,7 @@ export const Configurator: React.FC<Props> = ({
 
             <div className="panel-body" style={{ '--switch-color': '#2563eb' } as React.CSSProperties}>
               <div className="field-row">
-                <label>Tips</label>
+                <label>{tr(settings.lang, 'Tips', 'Донаты (Tips)')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -1553,7 +1591,7 @@ export const Configurator: React.FC<Props> = ({
 
             <div className="panel-body" style={{ '--switch-color': '#5eead4' } as React.CSSProperties}>
               <div className="field-row">
-                <label>Donations</label>
+                <label>{tr(settings.lang, 'Donations', 'Донаты')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -1732,19 +1770,23 @@ export const Configurator: React.FC<Props> = ({
       {importOpen && (
         <div className="modal-backdrop" onClick={() => setImportOpen(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3>Import Settings</h3>
+            <h3>{tr(settings.lang, 'Import Settings', 'Импорт настроек')}</h3>
             <input
               className="modal-input"
-              placeholder="Paste your Saburyochat URL here..."
+              placeholder={tr(
+                settings.lang,
+                'Paste your Saburyochat URL here...',
+                'Вставьте ссылку SaburyoChat...'
+              )}
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
             />
             <div className="modal-actions">
               <button className="btn-secondary" onClick={() => setImportOpen(false)}>
-                Cancel
+                {tr(settings.lang, 'Cancel', 'Отмена')}
               </button>
               <button className="btn-primary" onClick={handleImport}>
-                Import
+                {tr(settings.lang, 'Import', 'Импортировать')}
               </button>
             </div>
           </div>
