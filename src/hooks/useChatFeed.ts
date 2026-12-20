@@ -113,6 +113,7 @@ export function useChatFeed(settings: ChatSettings) {
   const demoIndex = useRef(0);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const sbClientRef = useRef<StreamerbotClient | null>(null);
 
   const hideTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const recentEventsRef = useRef<Map<string, number>>(new Map());
@@ -268,6 +269,7 @@ export function useChatFeed(settings: ChatSettings) {
         onConnect: () => setSbConnected(true),
         onDisconnect: () => setSbConnected(false),
       });
+      sbClientRef.current = client;
 
       client.on('Twitch.ChatMessage', (payload: any) => {
         if (!settingsRef.current.showTwitchMessages) return;
@@ -628,6 +630,7 @@ export function useChatFeed(settings: ChatSettings) {
     }
 
     return () => {
+      sbClientRef.current = null;
       client?.disconnect();
       setSbConnected(false);
     };
@@ -784,12 +787,46 @@ export function useChatFeed(settings: ChatSettings) {
     [pushItem]
   );
 
+  const sendChatMessage = useCallback(
+    (text: string, platform: Platform) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      const client = sbClientRef.current as any;
+      if (client && sbConnected) {
+        try {
+          if (typeof client.doAction === 'function') {
+            client
+              .doAction({ name: '[Twitch][YouTube][Kick] Msgs/Cmds' }, { message: trimmed, platform })
+              .catch(() => {});
+          }
+        } catch {
+          // ignore send errors
+        }
+      }
+
+      pushItem(
+        {
+          kind: 'message',
+          platform,
+          username: 'SaburYO',
+          color: '#e2b949',
+          badges: ['BROADCASTER'],
+          text: trimmed,
+        },
+        { force: true }
+      );
+    },
+    [pushItem, sbConnected]
+  );
+
   return {
     items,
     sbConnected,
     tikfinityConnected,
     stats,
     pushItem: pushForcedItem,
+    sendChatMessage,
     removeItem,
   };
 }
