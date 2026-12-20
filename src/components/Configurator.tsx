@@ -528,7 +528,7 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label className="sub-label">↳ Play on Chat Messages</label>
+                <label className="sub-label">{tr(settings.lang, '↳ Play on Chat Messages', '↳ При сообщениях чата')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -540,7 +540,7 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label className="sub-label">↳ Play on Events</label>
+                <label className="sub-label">{tr(settings.lang, '↳ Play on Events', '↳ При событиях')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -553,8 +553,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Sound List</label>
-                  <small>Select the sound you want to play.</small>
+                  <label>{tr(settings.lang, 'Sound List', 'Звук уведомления')}</label>
+                  <small>{tr(settings.lang, 'Select the sound you want to play.', 'Выберите звук для воспроизведения.')}</small>
                 </div>
                 <select
                   value={settings.playSoundFile}
@@ -576,7 +576,7 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label>Volume</label>
+                <label>{tr(settings.lang, 'Volume', 'Громкость')}</label>
                 <input
                   type="range"
                   min={0}
@@ -589,8 +589,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Group Every</label>
-                  <small>Plays the notification again if several messages arrive in a row without a pause.</small>
+                  <label>{tr(settings.lang, 'Group Every', 'Группировать каждые')}</label>
+                  <small>{tr(settings.lang, 'Plays the notification again if several messages arrive in a row without a pause.', 'Повторяет звук, если несколько сообщений приходят подряд без паузы.')}</small>
                 </div>
                 <input
                   type="number"
@@ -602,8 +602,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Silence Interval</label>
-                  <small>Time without new messages before a pending notification plays.</small>
+                  <label>{tr(settings.lang, 'Silence Interval', 'Интервал тишины')}</label>
+                  <small>{tr(settings.lang, 'Time without new messages before a pending notification plays.', 'Пауза без новых сообщений перед следующим звуковым уведомлением.')}</small>
                 </div>
                 <input
                   type="number"
@@ -624,23 +624,23 @@ export const Configurator: React.FC<Props> = ({
                   pushItem({
                     platform: 'twitch',
                     kind: 'event',
-                    eventTitle: 'Test Notification',
+                    eventTitle: tr(settings.lang, 'Test Notification', 'Тестовое уведомление'),
                     username: 'SaburyoChat',
                     color: '#7c3aed',
                     badges: ['MOD'],
-                    text: 'Notification sound & preview test!',
+                    text: tr(settings.lang, 'Notification sound & preview test!', 'Проверка звука и уведомления!'),
                   });
                 }}
               >
-                Test Notification
+                {tr(settings.lang, 'Test Notification', 'Проверить уведомление')}
               </button>
 
               <div className="divider" />
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Highlight Messages</label>
-                  <small>Highlight messages that mentions you.</small>
+                  <label>{tr(settings.lang, 'Highlight Messages', 'Подсвечивать упоминания')}</label>
+                  <small>{tr(settings.lang, 'Highlight messages that mentions you.', 'Выделяет сообщения, в которых вас упоминают.')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -654,8 +654,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Group Chat Messages</label>
-                  <small>Consecutive messages from the same user will be grouped</small>
+                  <label>{tr(settings.lang, 'Group Chat Messages', 'Группировать сообщения')}</label>
+                  <small>{tr(settings.lang, 'Consecutive messages from the same user will be grouped', 'Подряд идущие сообщения от одного пользователя будут объединяться')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -668,7 +668,7 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label>Avatars</label>
+                <label>{tr(settings.lang, 'Avatars', 'Аватары')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -680,7 +680,7 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label>Timestamps</label>
+                <label>{tr(settings.lang, 'Timestamps', 'Время сообщений')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -704,7 +704,7 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label>Badges</label>
+                <label>{tr(settings.lang, 'Badges', 'Значки (бейджи)')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -717,8 +717,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Ignore Commands</label>
-                  <small>Ignores texts starting with &quot;!&quot;</small>
+                  <label>{tr(settings.lang, 'Ignore Commands', 'Игнорировать команды')}</label>
+                  <small>{tr(settings.lang, 'Ignores texts starting with "!"', 'Скрывает сообщения, начинающиеся с «!»')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -732,8 +732,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Ignore Chatters</label>
-                  <small>Separate the usernames by commas. eg.: Streamlabs,Streamelements</small>
+                  <label>{tr(settings.lang, 'Ignore Chatters', 'Игнорировать пользователей')}</label>
+                  <small>{tr(settings.lang, 'Separate the usernames by commas. eg.: Streamlabs,Streamelements', 'Ники через запятую, например: streamlabs,streamelements')}</small>
                 </div>
                 <input
                   value={settings.ignoreChatters}
@@ -743,8 +743,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Hide Messages</label>
-                  <small>Hides messages and events after a certain amount of seconds. Setting at zero disables it</small>
+                  <label>{tr(settings.lang, 'Hide Messages', 'Скрывать сообщения (сек)')}</label>
+                  <small>{tr(settings.lang, 'Hides messages and events after a certain amount of seconds. Setting at zero disables it', 'Скрывает сообщения и события через указанное число секунд (0 — отключено)')}</small>
                 </div>
                 <input
                   type="number"
@@ -758,8 +758,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Platform</label>
-                  <small>Shows the platforms logos.</small>
+                  <label>{tr(settings.lang, 'Platform', 'Иконки платформ')}</label>
+                  <small>{tr(settings.lang, 'Shows the platforms logos.', 'Показывать логотипы платформ.')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -773,8 +773,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Platform Statistics</label>
-                  <small>Shows all platform statistics.</small>
+                  <label>{tr(settings.lang, 'Platform Statistics', 'Статистика платформ')}</label>
+                  <small>{tr(settings.lang, 'Shows all platform statistics.', 'Показывать счётчики зрителей и лайков.')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -788,8 +788,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label className="sub-label">↳ Combine Platform Viewers</label>
-                  <small>Combine the viewer counts from all enabled platforms.</small>
+                  <label className="sub-label">{tr(settings.lang, '↳ Combine Platform Viewers', '↳ Объединить зрителей')}</label>
+                  <small>{tr(settings.lang, 'Combine the viewer counts from all enabled platforms.', 'Суммирует зрителей со всех включённых платформ.')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -805,8 +805,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Moderation Buttons</label>
-                  <small>Adds buttons for moderator actions.</small>
+                  <label>{tr(settings.lang, 'Moderation Buttons', 'Кнопки модерации')}</label>
+                  <small>{tr(settings.lang, 'Adds buttons for moderator actions.', 'Добавляет кнопки удаления сообщений.')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -820,8 +820,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Chat Field</label>
-                  <small>Adds a chat field for you to type in your chat.</small>
+                  <label>{tr(settings.lang, 'Chat Field', 'Поле ввода в чате')}</label>
+                  <small>{tr(settings.lang, 'Adds a chat field for you to type in your chat.', 'Добавляет строку ввода прямо в виджет.')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -836,14 +836,15 @@ export const Configurator: React.FC<Props> = ({
               <div className="callout">
                 <span className="callout-icon">i</span>
                 <span>
-                  The Chat Field also accepts <strong>/commands</strong>.
+                  {tr(settings.lang, 'The Chat Field also accepts', 'Поле ввода также поддерживает')}{' '}
+                  <strong>/commands</strong>.
                 </span>
               </div>
 
               <div className="divider" />
 
               <div className="field-row">
-                <label>Image Embedding Filter</label>
+                <label>{tr(settings.lang, 'Image Embedding Filter', 'Фильтр доменов картинок')}</label>
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -856,8 +857,12 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-info" style={{ maxWidth: '100%' }}>
                 <small>
-                  If enabled, only images from the domains below are allowed to be embedded images.
-                  Separate them by commas. <strong>e.g: <em>imgur.com,tenor.com,giphy.com</em></strong>
+                  {tr(
+                    settings.lang,
+                    'If enabled, only images from the domains below are allowed to be embedded images. Separate them by commas.',
+                    'Если включено, встраиваются картинки только с указанных ниже доменов (через запятую).'
+                  )}{' '}
+                  <strong>{tr(settings.lang, 'e.g:', 'Напр.:')} <em>imgur.com,tenor.com,giphy.com</em></strong>
                 </small>
               </div>
 
@@ -929,15 +934,17 @@ export const Configurator: React.FC<Props> = ({
                 className="btn-secondary btn-full"
                 onClick={handleLoadSystemFonts}
               >
-                {fontsLoaded ? `A Loaded ${availableFonts.length} Fonts` : 'A Load System Fonts'}
+                {fontsLoaded
+                  ? tr(settings.lang, `A Loaded ${availableFonts.length} Fonts`, `A Загружено шрифтов: ${availableFonts.length}`)
+                  : tr(settings.lang, 'A Load System Fonts', 'A Загрузить системные шрифты')}
               </button>
 
               <div className="divider" />
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Size ({Math.round(settings.fontSize * 100)}%)</label>
-                  <small>Changes Saburyochat&apos;s size</small>
+                  <label>{tr(settings.lang, 'Size', 'Размер')} ({Math.round(settings.fontSize * 100)}%)</label>
+                  <small>{tr(settings.lang, "Changes Saburyochat's size", 'Меняет масштаб текста в чате')}</small>
                 </div>
                 <input
                   type="range"
@@ -951,8 +958,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Text Outline</label>
-                  <small>Adds a text outline to messages for better visibility</small>
+                  <label>{tr(settings.lang, 'Text Outline', 'Обводка текста')}</label>
+                  <small>{tr(settings.lang, 'Adds a text outline to messages for better visibility', 'Добавляет контур тексту для лучшей читаемости')}</small>
                 </div>
                 <label className="switch">
                   <input
@@ -966,8 +973,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label>Background Color</label>
-                  <small>Changes Saburyochat&apos;s background color</small>
+                  <label>{tr(settings.lang, 'Background Color', 'Цвет фона')}</label>
+                  <small>{tr(settings.lang, "Changes Saburyochat's background color", 'Меняет цвет подложки чата')}</small>
                 </div>
                 <input
                   type="color"
@@ -978,8 +985,8 @@ export const Configurator: React.FC<Props> = ({
 
               <div className="field-row">
                 <div className="field-info">
-                  <label className="sub-label">↳ Background Opacity</label>
-                  <small>Changes Saburyochat&apos;s background color opacity</small>
+                  <label className="sub-label">{tr(settings.lang, '↳ Background Opacity', '↳ Прозрачность фона')}</label>
+                  <small>{tr(settings.lang, "Changes Saburyochat's background color opacity", 'Меняет прозрачность подложки')}</small>
                 </div>
                 <input
                   type="range"
@@ -994,13 +1001,13 @@ export const Configurator: React.FC<Props> = ({
               <div className="divider" />
 
               <div className="field-row">
-                <label>Layout</label>
+                <label>{tr(settings.lang, 'Layout', 'Макет')}</label>
                 <div className="segmented">
                   {(
                     [
-                      ['vertical', <AlignJustify size={14} />, 'Vertical'],
-                      ['one-line', <List size={14} />, 'One Line'],
-                      ['horizontal', <Columns3 size={14} />, 'Horizontal'],
+                      ['vertical', <AlignJustify size={14} />, tr(settings.lang, 'Vertical', 'Вертикальный')],
+                      ['one-line', <List size={14} />, tr(settings.lang, 'One Line', 'В одну строку')],
+                      ['horizontal', <Columns3 size={14} />, tr(settings.lang, 'Horizontal', 'Горизонтальный')],
                     ] as [LayoutMode, React.ReactNode, string][]
                   ).map(([mode, icon, title]) => (
                     <button
@@ -1017,54 +1024,62 @@ export const Configurator: React.FC<Props> = ({
               </div>
 
               <div className="field-row">
-                <label>Animation</label>
+                <label>{tr(settings.lang, 'Animation', 'Анимация')}</label>
                 <select
                   value={settings.animation}
                   onChange={(e) => set('animation', e.target.value as AnimationMode)}
                 >
-                  <option value="slideUp">Slide Up</option>
-                  <option value="fadeIn">Fade In</option>
-                  <option value="popIn">Pop In</option>
-                  <option value="none">No Animations</option>
+                  <option value="slideUp">{tr(settings.lang, 'Slide Up', 'Сдвиг вверх')}</option>
+                  <option value="fadeIn">{tr(settings.lang, 'Fade In', 'Плавное появление')}</option>
+                  <option value="popIn">{tr(settings.lang, 'Pop In', 'Выскакивание')}</option>
+                  <option value="none">{tr(settings.lang, 'No Animations', 'Без анимации')}</option>
                 </select>
               </div>
 
               <div className="field-row">
-                <label>Orientation</label>
+                <label>{tr(settings.lang, 'Orientation', 'Ориентация')}</label>
               </div>
 
               <div className="field-row">
-                <label className="sub-label">↳ Text Alignment</label>
+                <label className="sub-label">{tr(settings.lang, '↳ Text Alignment', '↳ Выравнивание текста')}</label>
                 <select
                   value={settings.textAlignment}
                   onChange={(e) =>
                     set('textAlignment', e.target.value as 'ltr' | 'rtl' | 'cc')
                   }
                 >
-                  <option value="ltr">Left to Right</option>
-                  <option value="rtl">Right to Left</option>
-                  <option value="cc">Centered</option>
+                  <option value="ltr">{tr(settings.lang, 'Left to Right', 'Слева направо')}</option>
+                  <option value="rtl">{tr(settings.lang, 'Right to Left', 'Справа налево')}</option>
+                  <option value="cc">{tr(settings.lang, 'Centered', 'По центру')}</option>
                 </select>
               </div>
 
               <div className="field-row">
-                <label className="sub-label">↳ New Messages</label>
+                <label className="sub-label">{tr(settings.lang, '↳ New Messages', '↳ Новые сообщения')}</label>
                 <select
                   value={settings.newMessagesFrom}
                   onChange={(e) =>
                     set('newMessagesFrom', e.target.value as 'btt' | 'ttb' | 'twitch-chat')
                   }
                 >
-                  <option value="btt">Bottom to Top</option>
-                  <option value="ttb">Top to Bottom</option>
-                  <option value="twitch-chat">Same as Twitch chat</option>
+                  <option value="btt">{tr(settings.lang, 'Bottom to Top', 'Снизу вверх')}</option>
+                  <option value="ttb">{tr(settings.lang, 'Top to Bottom', 'Сверху вниз')}</option>
+                  <option value="twitch-chat">{tr(settings.lang, 'Same as Twitch chat', 'Как в чате Twitch')}</option>
                 </select>
               </div>
 
               <div className="callout">
                 <span className="callout-icon">i</span>
                 <span>
-                  Chat Orientation <strong>will not work if Chat Layout is set to <u>Horizontal</u></strong>.
+                  {tr(settings.lang, 'Chat Orientation', 'Ориентация чата')}{' '}
+                  <strong>
+                    {tr(
+                      settings.lang,
+                      'will not work if Chat Layout is set to',
+                      'не работает, если выбран макет'
+                    )}{' '}
+                    <u>{tr(settings.lang, 'Horizontal', 'Горизонтальный')}</u>
+                  </strong>.
                 </span>
               </div>
             </div>
@@ -1085,7 +1100,7 @@ export const Configurator: React.FC<Props> = ({
                     <span className="title-name">{p.label}</span>
                     <span className={`title-status ${settings[p.key] ? 'is-on' : 'is-off'}`}>
                       <span className={`status-dot-sm ${settings[p.key] ? 'ok' : 'off'}`} />
-                      {settings[p.key] ? 'Enabled' : 'Off'}
+                      {settings[p.key] ? tr(settings.lang, 'Enabled', 'Вкл') : tr(settings.lang, 'Off', 'Выкл')}
                     </span>
                   </span>
                 </span>
@@ -1107,23 +1122,23 @@ export const Configurator: React.FC<Props> = ({
                   <>
                     {(
                       [
-                        ['showTwitchMessages', 'Chat', ''],
-                        ['showTwitchFollows', 'Followers', ''],
-                        ['showTwitchBits', 'Bits', ''],
-                        ['showTwitchAnnouncements', 'Announcements', ''],
-                        ['showTwitchWatchStreak', 'Watch Streaks', ''],
-                        ['showTwitchSubs', 'Subscriptions', ''],
-                        ['showTwitchGiftedSubs', '↳ Gifted Subs', ''],
-                        ['showTwitchMassGiftedSubs', '↳ Gifted Bomb', 'Shows when a user gifted subs massively.'],
-                        ['showTwitchGiftedSubsUserTrain', '↳ Gifted Bomb Train', 'Shows the list of users gifted by the gifted bomb.'],
-                        ['showTwitchRewardRedemptions', 'Channel Point Rewards', ''],
-                        ['showTwitchPowerUpRedemptions', 'Power-up Redemptions', ''],
-                        ['enableTwitchPowerUpEffects', '↳ Enable Power-up Effects', ''],
-                        ['enableTwitchPowerUpNotifications', '↳ Enable Power-up Notifications', 'Disable this if you want the effects only, with no event notifications'],
-                        ['showTwitchRaids', 'Raids', ''],
-                        ['showTwitchSharedChat', 'Shared Chat', ''],
-                        ['showTwitchPronouns', 'Pronouns', 'Shows Pronouns to those whom enabled them on Twitch chat.'],
-                        ['showTwitchViewers', 'Statistics', 'Shows Twitch Viewers.'],
+                        ['showTwitchMessages', tr(settings.lang, 'Chat', 'Чат'), ''],
+                        ['showTwitchFollows', tr(settings.lang, 'Followers', 'Подписчики (фоллоу)'), ''],
+                        ['showTwitchBits', tr(settings.lang, 'Bits', 'Битсы (Bits)'), ''],
+                        ['showTwitchAnnouncements', tr(settings.lang, 'Announcements', 'Объявления'), ''],
+                        ['showTwitchWatchStreak', tr(settings.lang, 'Watch Streaks', 'Серии просмотров'), ''],
+                        ['showTwitchSubs', tr(settings.lang, 'Subscriptions', 'Подписки'), ''],
+                        ['showTwitchGiftedSubs', tr(settings.lang, '↳ Gifted Subs', '↳ Подарочные подписки'), ''],
+                        ['showTwitchMassGiftedSubs', tr(settings.lang, '↳ Gifted Bomb', '↳ Массовые подарки'), tr(settings.lang, 'Shows when a user gifted subs massively.', 'Показывает, когда зритель дарит много подписок.')],
+                        ['showTwitchGiftedSubsUserTrain', tr(settings.lang, '↳ Gifted Bomb Train', '↳ Список получателей'), tr(settings.lang, 'Shows the list of users gifted by the gifted bomb.', 'Показывает список получивших подарочные подписки.')],
+                        ['showTwitchRewardRedemptions', tr(settings.lang, 'Channel Point Rewards', 'Награды за баллы канала'), ''],
+                        ['showTwitchPowerUpRedemptions', tr(settings.lang, 'Power-up Redemptions', 'Активация Power-up'), ''],
+                        ['enableTwitchPowerUpEffects', tr(settings.lang, '↳ Enable Power-up Effects', '↳ Эффекты Power-up'), ''],
+                        ['enableTwitchPowerUpNotifications', tr(settings.lang, '↳ Enable Power-up Notifications', '↳ Уведомления Power-up'), tr(settings.lang, 'Disable this if you want the effects only, with no event notifications', 'Отключите, если нужны только эффекты без уведомлений')],
+                        ['showTwitchRaids', tr(settings.lang, 'Raids', 'Рейды'), ''],
+                        ['showTwitchSharedChat', tr(settings.lang, 'Shared Chat', 'Общий чат (Shared Chat)'), ''],
+                        ['showTwitchPronouns', tr(settings.lang, 'Pronouns', 'Местоимения'), tr(settings.lang, 'Shows Pronouns to those whom enabled them on Twitch chat.', 'Показывает местоимения, если они включены у зрителя в Twitch.')],
+                        ['showTwitchViewers', tr(settings.lang, 'Statistics', 'Статистика'), tr(settings.lang, 'Shows Twitch Viewers.', 'Показывает число зрителей Twitch.')],
                       ] as const
                     ).map(([k, lbl, hint]) => (
                       <div key={k} className="field-row">
@@ -1143,11 +1158,11 @@ export const Configurator: React.FC<Props> = ({
                     ))}
 
                     <div className="divider" />
-                    <div className="field-row"><label>Hype Train</label></div>
+                    <div className="field-row"><label>{tr(settings.lang, 'Hype Train', 'Хайповоз (Hype Train)')}</label></div>
                     <div className="field-row">
                       <div className="field-info">
-                        <label className="sub-label">↳ Hype Train Event</label>
-                        <small>Shows when a Hype Train event starts, levels up and ends.</small>
+                        <label className="sub-label">{tr(settings.lang, '↳ Hype Train Event', '↳ События хайповоза')}</label>
+                        <small>{tr(settings.lang, 'Shows when a Hype Train event starts, levels up and ends.', 'Показывает старт, уровни и завершение хайповоза.')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1160,8 +1175,8 @@ export const Configurator: React.FC<Props> = ({
                     </div>
                     <div className="field-row">
                       <div className="field-info">
-                        <label className="sub-label">↳ Hype Train Bar</label>
-                        <small>Show the Hype Train Bar under the Statistics.</small>
+                        <label className="sub-label">{tr(settings.lang, '↳ Hype Train Bar', '↳ Полоса хайповоза')}</label>
+                        <small>{tr(settings.lang, 'Show the Hype Train Bar under the Statistics.', 'Показывать прогресс хайповоза под статистикой.')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1173,11 +1188,11 @@ export const Configurator: React.FC<Props> = ({
                       </label>
                     </div>
 
-                    <div className="field-row"><label>Goals</label></div>
+                    <div className="field-row"><label>{tr(settings.lang, 'Goals', 'Цели (Goals)')}</label></div>
                     <div className="field-row">
                       <div className="field-info">
-                        <label className="sub-label">↳ Goal Event</label>
-                        <small>Shows when a Goal event starts, progress and completes.</small>
+                        <label className="sub-label">{tr(settings.lang, '↳ Goal Event', '↳ События целей')}</label>
+                        <small>{tr(settings.lang, 'Shows when a Goal event starts, progress and completes.', 'Показывает старт, прогресс и выполнение цели.')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1190,8 +1205,8 @@ export const Configurator: React.FC<Props> = ({
                     </div>
                     <div className="field-row">
                       <div className="field-info">
-                        <label className="sub-label">↳ Goal Bars</label>
-                        <small>Show a Goal Bar for each goal under the Statistics.</small>
+                        <label className="sub-label">{tr(settings.lang, '↳ Goal Bars', '↳ Полосы целей')}</label>
+                        <small>{tr(settings.lang, 'Show a Goal Bar for each goal under the Statistics.', 'Показывать прогресс каждой цели под статистикой.')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1206,8 +1221,8 @@ export const Configurator: React.FC<Props> = ({
                     <div className="divider" />
                     <div className="field-row">
                       <div className="field-info">
-                        <label>7TV Paints</label>
-                        <small>Transforms the username with 7TV Paint.</small>
+                        <label>{tr(settings.lang, '7TV Paints', 'Градиенты ников 7TV')}</label>
+                        <small>{tr(settings.lang, 'Transforms the username with 7TV Paint.', 'Раскрашивает никнеймы стилями 7TV Paint.')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1220,14 +1235,14 @@ export const Configurator: React.FC<Props> = ({
                     </div>
                     <div className="callout">
                       <span className="callout-icon">i</span>
-                      <span>The user needs to have a 7TV Sub and Nametag Paint Enabled.</span>
+                      <span>{tr(settings.lang, 'The user needs to have a 7TV Sub and Nametag Paint Enabled.', 'У зрителя должна быть подписка 7TV и включён Paint.')}</span>
                     </div>
 
                     <div className="divider" />
                     <div className="field-row">
                       <div className="field-info">
-                        <label>Twitch Embedded Images</label>
-                        <small>Turn image links into embedded images in Saburyochat</small>
+                        <label>{tr(settings.lang, 'Twitch Embedded Images', 'Картинки по ссылкам (Twitch)')}</label>
+                        <small>{tr(settings.lang, 'Turn image links into embedded images in Saburyochat', 'Превращает ссылки на изображения в картинки в чате')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1242,7 +1257,7 @@ export const Configurator: React.FC<Props> = ({
                 ) : p.key === 'showYouTube' ? (
                   <>
                     <div className="field-row">
-                      <label>Chat</label>
+                      <label>{tr(settings.lang, 'Chat', 'Чат')}</label>
                       <label className="switch">
                         <input
                           type="checkbox"
@@ -1255,8 +1270,8 @@ export const Configurator: React.FC<Props> = ({
 
                     <div className="field-row">
                       <div className="field-info">
-                        <label>New Subscriber</label>
-                        <small>Streamer.bot polls your YouTube channel for new subscribers every 5 seconds and sends the data to Saburyochat.</small>
+                        <label>{tr(settings.lang, 'New Subscriber', 'Новый подписчик')}</label>
+                        <small>{tr(settings.lang, 'Streamer.bot polls your YouTube channel for new subscribers every 5 seconds and sends the data to Saburyochat.', 'Streamer.bot проверяет новых подписчиков YouTube каждые 5 секунд и передаёт их в SaburyoChat.')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1271,20 +1286,24 @@ export const Configurator: React.FC<Props> = ({
                     <div className="callout">
                       <span className="callout-icon">i</span>
                       <span>
-                        You will not receive a New Subscriber event for users that have their Subscriptions Private, and/or if the Google account does not have a YouTube Channel created.
+                        {tr(
+                          settings.lang,
+                          'You will not receive a New Subscriber event for users that have their Subscriptions Private, and/or if the Google account does not have a YouTube Channel created.',
+                          'Событие нового подписчика не приходит, если у пользователя скрыты подписки или нет канала YouTube.'
+                        )}
                       </span>
                     </div>
 
                     {(
                       [
-                        ['showYouTubeSuperChats', 'Super Chat', ''],
-                        ['showYouTubeSuperStickers', 'Super Sticker', ''],
-                        ['showYouTubeSuperStickerGif', '↳ Enable Super Sticker Image', ''],
-                        ['showYouTubeMemberships', 'Membership', ''],
-                        ['showYouTubeGiftMemberships', '↳ Gifted Memberships', ''],
-                        ['showYouTubeMembershipsTrain', '↳ Gifted Membership Train', 'Shows the list of users gifted by the gifted bomb.'],
-                        ['showYouTubeJewels', 'Jewels', ''],
-                        ['showYouTubeStatistics', 'Statistics', 'Shows YouTube Viewers and Likes'],
+                        ['showYouTubeSuperChats', tr(settings.lang, 'Super Chat', 'Суперчат (Super Chat)'), ''],
+                        ['showYouTubeSuperStickers', tr(settings.lang, 'Super Sticker', 'Суперстикер (Super Sticker)'), ''],
+                        ['showYouTubeSuperStickerGif', tr(settings.lang, '↳ Enable Super Sticker Image', '↳ Картинка суперстикера'), ''],
+                        ['showYouTubeMemberships', tr(settings.lang, 'Membership', 'Спонсорство (Membership)'), ''],
+                        ['showYouTubeGiftMemberships', tr(settings.lang, '↳ Gifted Memberships', '↳ Подарочное спонсорство'), ''],
+                        ['showYouTubeMembershipsTrain', tr(settings.lang, '↳ Gifted Membership Train', '↳ Список получателей'), tr(settings.lang, 'Shows the list of users gifted by the gifted bomb.', 'Показывает список получивших подарочное спонсорство.')],
+                        ['showYouTubeJewels', tr(settings.lang, 'Jewels', 'Драгоценности (Jewels)'), ''],
+                        ['showYouTubeStatistics', tr(settings.lang, 'Statistics', 'Статистика'), tr(settings.lang, 'Shows YouTube Viewers and Likes', 'Показывает зрителей и лайки YouTube')],
                       ] as const
                     ).map(([k, lbl, hint]) => (
                       <div key={k} className="field-row">
@@ -1304,8 +1323,8 @@ export const Configurator: React.FC<Props> = ({
                     ))}
 
                     <div className="field-info" style={{ maxWidth: '100%' }}>
-                      <label>Members Only Emotes</label>
-                      <small>You have to add member emotes manually because YouTube&apos;s API doesn&apos;t relay them to Streamer.bot.</small>
+                      <label>{tr(settings.lang, 'Members Only Emotes', 'Эмодзи только для спонсоров')}</label>
+                      <small>{tr(settings.lang, "You have to add member emotes manually because YouTube's API doesn't relay them to Streamer.bot.", 'Эмодзи спонсоров нужно добавлять вручную, так как API YouTube не передаёт их в Streamer.bot.')}</small>
                     </div>
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -1314,7 +1333,7 @@ export const Configurator: React.FC<Props> = ({
                           key={`${em.code}-${idx}`}
                           type="button"
                           className="btn-secondary"
-                          title={`Remove ${em.code}`}
+                          title={tr(settings.lang, `Remove ${em.code}`, `Удалить ${em.code}`)}
                           onClick={() => handleRemoveYtEmote(idx)}
                           style={{ padding: '4px 8px', fontSize: 12 }}
                         >
@@ -1330,7 +1349,7 @@ export const Configurator: React.FC<Props> = ({
                       <button
                         type="button"
                         className="emote-add-btn"
-                        title="Add YouTube Member Emote"
+                        title={tr(settings.lang, 'Add YouTube Member Emote', 'Добавить эмодзи спонсора YouTube')}
                         onClick={handleAddYtEmote}
                       >
                         +
@@ -1340,7 +1359,8 @@ export const Configurator: React.FC<Props> = ({
                     <div className="callout">
                       <span className="callout-icon">i</span>
                       <span>
-                        <strong>Don&apos;t use Discord, Imgur or any temporary image hosting platforms to host your emotes.</strong> You could right click on the emote image on YouTube and copy the image URL.
+                        <strong>{tr(settings.lang, "Don't use Discord, Imgur or any temporary image hosting platforms to host your emotes.", 'Не используйте Discord, Imgur или временные хостинги картинок для эмодзи.')}</strong>{' '}
+                        {tr(settings.lang, 'You could right click on the emote image on YouTube and copy the image URL.', 'Нажмите правой кнопкой по эмодзи на YouTube и скопируйте URL картинки.')}
                       </span>
                     </div>
 
@@ -1348,8 +1368,8 @@ export const Configurator: React.FC<Props> = ({
 
                     <div className="field-row">
                       <div className="field-info">
-                        <label>YouTube Embedded Images</label>
-                        <small>Turn image links into embedded images in Saburyochat</small>
+                        <label>{tr(settings.lang, 'YouTube Embedded Images', 'Картинки по ссылкам (YouTube)')}</label>
+                        <small>{tr(settings.lang, 'Turn image links into embedded images in Saburyochat', 'Превращает ссылки на изображения в картинки в чате')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1366,21 +1386,23 @@ export const Configurator: React.FC<Props> = ({
                     <div className="callout">
                       <span className="callout-icon">i</span>
                       <span>
-                        During peak usage, <strong>Kick&apos;s API becomes unstable</strong> and takes longer to relay events. This is not an issue with Streamer.bot or Saburyochat.
+                        {tr(settings.lang, 'During peak usage,', 'Во время высокой нагрузки')}{' '}
+                        <strong>{tr(settings.lang, "Kick's API becomes unstable", 'API Kick работает нестабильно')}</strong>{' '}
+                        {tr(settings.lang, 'and takes longer to relay events. This is not an issue with Streamer.bot or Saburyochat.', 'и передаёт события с задержкой. Это не ошибка Streamer.bot или SaburyoChat.')}
                       </span>
                     </div>
 
                     {(
                       [
-                        ['showKickMessages', 'Chat', ''],
-                        ['showKickFollows', 'Followers', ''],
-                        ['showKickKicks', 'Kicks Gift', ''],
-                        ['showKickSubs', 'Subscriptions', ''],
-                        ['showKickGiftedSubs', '↳ Gifted Subs', ''],
-                        ['showKickMassGiftedSubs', '↳ Gifted Bomb', 'Shows when a user gifted subs massively.'],
-                        ['showKickGiftedSubsUserTrain', '↳ Gifted Bomb Train', 'Shows the list of users gifted by the gifted bomb.'],
-                        ['showKickRewardRedemptions', 'Channel Point Rewards', ''],
-                        ['showKickViewers', 'Statistics', 'Shows Kick Viewers'],
+                        ['showKickMessages', tr(settings.lang, 'Chat', 'Чат'), ''],
+                        ['showKickFollows', tr(settings.lang, 'Followers', 'Подписчики (фоллоу)'), ''],
+                        ['showKickKicks', tr(settings.lang, 'Kicks Gift', 'Подарки Kicks'), ''],
+                        ['showKickSubs', tr(settings.lang, 'Subscriptions', 'Подписки'), ''],
+                        ['showKickGiftedSubs', tr(settings.lang, '↳ Gifted Subs', '↳ Подарочные подписки'), ''],
+                        ['showKickMassGiftedSubs', tr(settings.lang, '↳ Gifted Bomb', '↳ Массовые подарки'), tr(settings.lang, 'Shows when a user gifted subs massively.', 'Показывает, когда зритель дарит много подписок.')],
+                        ['showKickGiftedSubsUserTrain', tr(settings.lang, '↳ Gifted Bomb Train', '↳ Список получателей'), tr(settings.lang, 'Shows the list of users gifted by the gifted bomb.', 'Показывает список получивших подарочные подписки.')],
+                        ['showKickRewardRedemptions', tr(settings.lang, 'Channel Point Rewards', 'Награды за баллы канала'), ''],
+                        ['showKickViewers', tr(settings.lang, 'Statistics', 'Статистика'), tr(settings.lang, 'Shows Kick Viewers', 'Показывает число зрителей Kick')],
                       ] as const
                     ).map(([k, lbl, hint]) => (
                       <div key={k} className="field-row">
@@ -1403,8 +1425,8 @@ export const Configurator: React.FC<Props> = ({
 
                     <div className="field-row">
                       <div className="field-info">
-                        <label>Kick Embedded Images</label>
-                        <small>Turn image links into embedded images in Saburyochat</small>
+                        <label>{tr(settings.lang, 'Kick Embedded Images', 'Картинки по ссылкам (Kick)')}</label>
+                        <small>{tr(settings.lang, 'Turn image links into embedded images in Saburyochat', 'Превращает ссылки на изображения в картинки в чате')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1420,13 +1442,13 @@ export const Configurator: React.FC<Props> = ({
                   <>
                     {(
                       [
-                        ['showTikTokMessages', 'Chat', ''],
-                        ['showTikTokFollows', 'Followers', ''],
-                        ['showTikTokLikes', 'Likes', ''],
-                        ['showTikTokJoins', 'Joins', ''],
-                        ['showTikTokShares', 'Shares', ''],
-                        ['showTikTokGifts', 'Gifts', ''],
-                        ['showTikTokSubs', 'SuperFans/Subscribers', ''],
+                        ['showTikTokMessages', tr(settings.lang, 'Chat', 'Чат'), ''],
+                        ['showTikTokFollows', tr(settings.lang, 'Followers', 'Подписчики (фоллоу)'), ''],
+                        ['showTikTokLikes', tr(settings.lang, 'Likes', 'Лайки'), ''],
+                        ['showTikTokJoins', tr(settings.lang, 'Joins', 'Входы на стрим'), ''],
+                        ['showTikTokShares', tr(settings.lang, 'Shares', 'Репосты'), ''],
+                        ['showTikTokGifts', tr(settings.lang, 'Gifts', 'Подарки'), ''],
+                        ['showTikTokSubs', tr(settings.lang, 'SuperFans/Subscribers', 'SuperFans / Подписчики'), ''],
                       ] as const
                     ).map(([k, lbl, hint]) => (
                       <div key={k} className="field-row">
@@ -1446,7 +1468,7 @@ export const Configurator: React.FC<Props> = ({
                     ))}
 
                     <div className="field-row">
-                      <label className="sub-label">↳ Fan Club Tag</label>
+                      <label className="sub-label">{tr(settings.lang, '↳ Fan Club Tag', '↳ Тег фан-клуба')}</label>
                       <input
                         value={settings.tiktokFanClubTag}
                         onChange={(e) => set('tiktokFanClubTag', e.target.value)}
@@ -1455,8 +1477,8 @@ export const Configurator: React.FC<Props> = ({
 
                     <div className="field-row">
                       <div className="field-info">
-                        <label>Statistics</label>
-                        <small>Shows TikTok Viewers and Likes</small>
+                        <label>{tr(settings.lang, 'Statistics', 'Статистика')}</label>
+                        <small>{tr(settings.lang, 'Shows TikTok Viewers and Likes', 'Показывает зрителей и лайки TikTok')}</small>
                       </div>
                       <label className="switch">
                         <input
@@ -1471,7 +1493,7 @@ export const Configurator: React.FC<Props> = ({
                     <div className="divider" />
 
                     <div className="field-row">
-                      <label>TikFinity Direct WS</label>
+                      <label>{tr(settings.lang, 'TikFinity Direct WS', 'Прямой WS TikFinity')}</label>
                       <label className="switch">
                         <input
                           type="checkbox"
@@ -1483,7 +1505,10 @@ export const Configurator: React.FC<Props> = ({
                     </div>
                     {settings.tikfinityDirect && (
                       <div className="field-row">
-                        <label>TikFinity Port ({tikfinityConnected ? 'Online' : 'Offline'})</label>
+                        <label>
+                          {tr(settings.lang, 'TikFinity Port', 'Порт TikFinity')} (
+                          {tikfinityConnected ? tr(settings.lang, 'Online', 'В сети') : tr(settings.lang, 'Offline', 'Офлайн')})
+                        </label>
                         <input
                           type="number"
                           value={settings.tikfinityPort}
@@ -1516,7 +1541,7 @@ export const Configurator: React.FC<Props> = ({
                   <span className="title-name">StreamElements</span>
                   <span className={`title-status ${settings.showStreamelements ? 'is-on' : 'is-off'}`}>
                     <span className={`status-dot-sm ${settings.showStreamelements ? 'ok' : 'off'}`} />
-                    {settings.showStreamelements ? 'Enabled' : 'Off'}
+                    {settings.showStreamelements ? tr(settings.lang, 'Enabled', 'Вкл') : tr(settings.lang, 'Off', 'Выкл')}
                   </span>
                 </span>
               </span>
@@ -1549,13 +1574,17 @@ export const Configurator: React.FC<Props> = ({
               <div className="callout">
                 <span className="callout-icon">i</span>
                 <span>
-                  You need to connect Streamelements to Streamer.Bot.{' '}
+                  {tr(
+                    settings.lang,
+                    'You need to connect Streamelements to Streamer.Bot.',
+                    'Нужно подключить StreamElements к Streamer.Bot.'
+                  )}{' '}
                   <a
                     href="https://docs.streamer.bot/guide/integrations/streamelements"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Follow the tutorial
+                    {tr(settings.lang, 'Follow the tutorial', 'Инструкция')}
                   </a>
                   .
                 </span>
@@ -1572,7 +1601,7 @@ export const Configurator: React.FC<Props> = ({
                   <span className="title-name">Streamlabs</span>
                   <span className={`title-status ${settings.showStreamlabs ? 'is-on' : 'is-off'}`}>
                     <span className={`status-dot-sm ${settings.showStreamlabs ? 'ok' : 'off'}`} />
-                    {settings.showStreamlabs ? 'Enabled' : 'Off'}
+                    {settings.showStreamlabs ? tr(settings.lang, 'Enabled', 'Вкл') : tr(settings.lang, 'Off', 'Выкл')}
                   </span>
                 </span>
               </span>
@@ -1605,13 +1634,17 @@ export const Configurator: React.FC<Props> = ({
               <div className="callout">
                 <span className="callout-icon">i</span>
                 <span>
-                  You need to connect Streamlabs to Streamer.Bot.{' '}
+                  {tr(
+                    settings.lang,
+                    'You need to connect Streamlabs to Streamer.Bot.',
+                    'Нужно подключить Streamlabs к Streamer.Bot.'
+                  )}{' '}
                   <a
                     href="https://docs.streamer.bot/guide/integrations/streamlabs"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Follow the tutorial
+                    {tr(settings.lang, 'Follow the tutorial', 'Инструкция')}
                   </a>
                   .
                 </span>
