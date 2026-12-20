@@ -376,6 +376,43 @@ export function useChatFeed(settings: ChatSettings) {
         });
       });
 
+      client.on('Twitch.GiftBomb', (payload: any) => {
+        if (!settingsRef.current.showTwitchMassGiftedSubs) return;
+        const d = payload?.data;
+        const count = d?.total || d?.gifts || 1;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: d?.user?.name || 'Gifter',
+          eventTitle: `gifted ${count} subs`,
+          text: '',
+        });
+      });
+
+      client.on('Twitch.Announcement', (payload: any) => {
+        if (!settingsRef.current.showTwitchAnnouncements) return;
+        const d = payload?.data;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: d?.user?.name || d?.displayName || 'Announcement',
+          eventTitle: 'Announcement',
+          text: d?.message?.message || d?.text || '',
+        });
+      });
+
+      client.on('Twitch.RewardRedemption', (payload: any) => {
+        if (!settingsRef.current.showTwitchRewardRedemptions) return;
+        const d = payload?.data;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: d?.user_name || d?.user?.name || 'Viewer',
+          eventTitle: `redeemed ${d?.reward?.title || 'Reward'}`,
+          text: d?.user_input || '',
+        });
+      });
+
       client.on('Twitch.Cheer', (payload: any) => {
         if (!settingsRef.current.showTwitchBits) return;
         const d = payload?.data;
@@ -427,6 +464,31 @@ export function useChatFeed(settings: ChatSettings) {
         });
       });
 
+      client.on('YouTube.SuperSticker', (payload: any) => {
+        if (!settingsRef.current.showYouTubeSuperStickers) return;
+        const d = payload?.data;
+        pushItem({
+          kind: 'event',
+          platform: 'youtube',
+          username: d?.user?.name || 'Supporter',
+          eventTitle: `sent a Super Sticker ${d?.amount || ''}`.trim(),
+          text: '',
+        });
+      });
+
+      client.on('YouTube.MembershipGift', (payload: any) => {
+        if (!settingsRef.current.showYouTubeGiftMemberships) return;
+        const d = payload?.data;
+        const count = d?.count || 1;
+        pushItem({
+          kind: 'event',
+          platform: 'youtube',
+          username: d?.user?.name || 'Member',
+          eventTitle: `gifted ${count} memberships`,
+          text: '',
+        });
+      });
+
       client.on('YouTube.NewSubscriber', (payload: any) => {
         if (!settingsRef.current.showYouTubeNewSubscriber) return;
         const d = payload?.data;
@@ -461,6 +523,31 @@ export function useChatFeed(settings: ChatSettings) {
           username: d?.user?.name || 'Subscriber',
           eventTitle: 'subscribed on Kick',
           text: '',
+        });
+      });
+
+      (client as any).on('Kick.GiftedSubscriptions', (payload: any) => {
+        if (!settingsRef.current.showKickGiftedSubs) return;
+        const d = payload?.data;
+        const count = d?.gifted_usernames?.length || d?.count || 1;
+        pushItem({
+          kind: 'event',
+          platform: 'kick',
+          username: d?.gifter_username || d?.user?.name || 'Gifter',
+          eventTitle: `gifted ${count} Kick subs`,
+          text: '',
+        });
+      });
+
+      (client as any).on('Kick.RewardRedemption', (payload: any) => {
+        if (!settingsRef.current.showKickRewardRedemptions) return;
+        const d = payload?.data;
+        pushItem({
+          kind: 'event',
+          platform: 'kick',
+          username: d?.username || d?.user?.name || 'Viewer',
+          eventTitle: `redeemed ${d?.reward_title || 'Reward'}`,
+          text: d?.user_input || '',
         });
       });
 
@@ -621,8 +708,48 @@ export function useChatFeed(settings: ChatSettings) {
             });
           } else if (parsed.event === 'roomUser' && typeof parsed.data?.viewerCount === 'number') {
             setStats((prev) => ({ ...prev, tiktok: parsed.data.viewerCount }));
-          } else if (parsed.event === 'like' && typeof parsed.data?.totalLikeCount === 'number') {
-            setStats((prev) => ({ ...prev, tiktokLikes: parsed.data.totalLikeCount }));
+          } else if (parsed.event === 'like' && parsed.data) {
+            if (typeof parsed.data.totalLikeCount === 'number') {
+              setStats((prev) => ({ ...prev, tiktokLikes: parsed.data.totalLikeCount }));
+            }
+            if (!settingsRef.current.showTikTokLikes) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            if (isDuplicateEvent(`tt:like:${username}`)) return;
+            pushItem({
+              kind: 'event',
+              platform: 'tiktok',
+              username,
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
+              color: '#ff2c55',
+              eventTitle: `liked the stream (${parsed.data.likeCount || 1}x) ❤️`,
+              text: '',
+            });
+          } else if (parsed.event === 'social' && parsed.data) {
+            const action = String(parsed.data.displayType || parsed.data.label || '').toLowerCase();
+            const isShare = action.includes('share');
+            if (isShare && !settingsRef.current.showTikTokShares) return;
+            if (!isShare && !settingsRef.current.showTikTokFollows) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            pushItem({
+              kind: 'event',
+              platform: 'tiktok',
+              username,
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
+              color: '#ff2c55',
+              eventTitle: isShare ? 'shared the stream' : 'followed on TikTok',
+              text: '',
+            });
+          } else if (parsed.event === 'subscribe' && parsed.data) {
+            if (!settingsRef.current.showTikTokSubs) return;
+            pushItem({
+              kind: 'event',
+              platform: 'tiktok',
+              username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
+              color: '#ff2c55',
+              eventTitle: 'subscribed on TikTok',
+              text: '',
+            });
           }
         } catch {
           // ignore malformed frames
