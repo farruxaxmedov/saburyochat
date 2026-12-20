@@ -276,6 +276,8 @@ export function useChatFeed(settings: ChatSettings) {
         const text =
           typeof msg.message === 'string'
             ? msg.message
+            : typeof d?.message === 'string'
+            ? d.message
             : typeof d?.text === 'string'
             ? d.text
             : '';
@@ -306,7 +308,7 @@ export function useChatFeed(settings: ChatSettings) {
           avatar: d.user?.profileImageUrl || d.author?.profileImageUrl || undefined,
           color: '#ff4e45',
           badges: d.user?.isSponsor ? ['MEMBER'] : [],
-          text: d.message || d.text || '',
+          text: d.message || d.text || d.comment || '',
         });
       });
 
@@ -594,7 +596,7 @@ export function useChatFeed(settings: ChatSettings) {
               username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#25f4ee',
-              text: parsed.data.comment || '',
+              text: parsed.data.comment || parsed.data.message || '',
             });
           } else if (parsed.event === 'member' && parsed.data) {
             if (!settingsRef.current.showTikTokJoins) return;
