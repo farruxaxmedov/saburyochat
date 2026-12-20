@@ -818,6 +818,7 @@ export function useChatFeed(settings: ChatSettings) {
             const cur = settingsRef.current;
             if (!cur.showTikTokShares) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            if (isDuplicateEvent(`tt:share:${String(parsed.data.uniqueId || username).toLowerCase()}`)) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
@@ -831,6 +832,7 @@ export function useChatFeed(settings: ChatSettings) {
             const cur = settingsRef.current;
             if (!cur.showTikTokFollows) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            if (isDuplicateEvent(`tt:follow:${String(parsed.data.uniqueId || username).toLowerCase()}`)) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
@@ -847,6 +849,8 @@ export function useChatFeed(settings: ChatSettings) {
             if (isShare && !cur.showTikTokShares) return;
             if (!isShare && !cur.showTikTokFollows) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            const dedupKey = `tt:${isShare ? 'share' : 'follow'}:${String(parsed.data.uniqueId || username).toLowerCase()}`;
+            if (isDuplicateEvent(dedupKey)) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
