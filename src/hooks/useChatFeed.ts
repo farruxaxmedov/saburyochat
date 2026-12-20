@@ -335,11 +335,13 @@ export function useChatFeed(settings: ChatSettings) {
       client.on('Twitch.Follow', (payload: any) => {
         if (!settingsRef.current.showTwitchFollows) return;
         const d = payload?.data;
+        const cur = settingsRef.current;
         pushItem({
           kind: 'event',
           platform: 'twitch',
-          username: d?.user_name || d?.user?.name || 'Follower',
-          eventTitle: 'followed the channel',
+          username: d?.user_name || d?.user?.displayName || d?.user?.name || d?.userName || d?.username || d?.displayName || 'Follower',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'followed the channel', 'подписался(ась) на канал'),
           text: '',
         });
       });
@@ -497,11 +499,13 @@ export function useChatFeed(settings: ChatSettings) {
       client.on('YouTube.NewSubscriber', (payload: any) => {
         if (!settingsRef.current.showYouTubeNewSubscriber) return;
         const d = payload?.data;
+        const cur = settingsRef.current;
         pushItem({
           kind: 'event',
           platform: 'youtube',
-          username: d?.user?.name || 'Subscriber',
-          eventTitle: 'subscribed on YouTube',
+          username: d?.user?.name || d?.user?.displayName || d?.userName || d?.username || d?.displayName || d?.name || 'Subscriber',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'subscribed on YouTube', 'подписался(ась) на YouTube'),
           text: '',
         });
       });
@@ -510,11 +514,13 @@ export function useChatFeed(settings: ChatSettings) {
       client.on('Kick.Follow', (payload: any) => {
         if (!settingsRef.current.showKickFollows) return;
         const d = payload?.data;
+        const cur = settingsRef.current;
         pushItem({
           kind: 'event',
           platform: 'kick',
-          username: d?.user?.name || 'Follower',
-          eventTitle: 'followed on Kick',
+          username: d?.user?.name || d?.user?.displayName || d?.userName || d?.username || d?.displayName || d?.name || 'Follower',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'followed on Kick', 'подписался(ась) на Kick'),
           text: '',
         });
       });
@@ -741,6 +747,19 @@ export function useChatFeed(settings: ChatSettings) {
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
               eventTitle: tr(cur.lang, `liked the stream (${count}x) ❤️`, `поставил(а) лайк (${count}x) ❤️`),
+              text: '',
+            });
+          } else if (parsed.event === 'follow' && parsed.data) {
+            const cur = settingsRef.current;
+            if (!cur.showTikTokFollows) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            pushItem({
+              kind: 'event',
+              platform: 'tiktok',
+              username,
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
+              color: '#ff2c55',
+              eventTitle: tr(cur.lang, 'followed on TikTok', 'подписался(ась) на TikTok'),
               text: '',
             });
           } else if (parsed.event === 'social' && parsed.data) {

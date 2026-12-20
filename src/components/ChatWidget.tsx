@@ -446,21 +446,27 @@ export const ChatWidget: React.FC<Props> = React.memo(
       const el = feedRef.current;
       if (!el) return;
       if (settings.newMessagesFrom === 'ttb') {
-        isAtBottomRef.current = el.scrollTop <= 40;
+        isAtBottomRef.current = el.scrollTop <= 150;
       } else {
-        isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 40;
+        isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 150;
       }
     };
+
+    const lastItemId = items.length > 0 ? items[items.length - 1].id : '';
+    const firstItemId = items.length > 0 ? items[0].id : '';
 
     useEffect(() => {
       const el = feedRef.current;
       if (!el || settings.layout === 'horizontal' || !isAtBottomRef.current) return;
-      if (settings.newMessagesFrom === 'ttb') {
-        el.scrollTop = 0;
-      } else {
-        el.scrollTop = el.scrollHeight;
-      }
-    }, [items.length, settings.layout, settings.newMessagesFrom]);
+      const raf = requestAnimationFrame(() => {
+        if (settings.newMessagesFrom === 'ttb') {
+          el.scrollTop = 0;
+        } else {
+          el.scrollTop = el.scrollHeight;
+        }
+      });
+      return () => cancelAnimationFrame(raf);
+    }, [items.length, lastItemId, firstItemId, settings.layout, settings.newMessagesFrom]);
 
     const visiblePlatforms = useMemo<Platform[]>(
       () =>
