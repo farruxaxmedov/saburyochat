@@ -981,8 +981,11 @@ details[open] .chev {
   overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  justify-content: flex-end;
   contain: layout style;
+}
+
+.chat-feed:not(.layout-horizontal) > :first-child {
+  margin-top: auto;
 }
 
 .chat-feed::-webkit-scrollbar {
