@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
 import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
+import { tr } from '../utils/i18n';
 
 interface Props {
   settings: ChatSettings;
@@ -291,6 +292,7 @@ const ChatItemRow: React.FC<{
   showBadges: boolean;
   chatModeration: boolean;
   highlightMessages: boolean;
+  lang: string;
   onDeleteItem?: (id: string) => void;
 }> = React.memo(
   ({
@@ -305,6 +307,7 @@ const ChatItemRow: React.FC<{
     showBadges,
     chatModeration,
     highlightMessages,
+    lang,
     onDeleteItem,
   }) => {
     const meta = PLATFORM_META[item.platform];
@@ -393,7 +396,7 @@ const ChatItemRow: React.FC<{
               <button
                 type="button"
                 className="mod-btn"
-                title="Delete message"
+                title={tr(lang, 'Delete message', 'Удалить сообщение')}
                 onClick={() => onDeleteItem(item.id)}
               >
                 <Trash2 size={12} />
@@ -406,8 +409,8 @@ const ChatItemRow: React.FC<{
   }
 );
 
-const ChatInputBar: React.FC<{ onSendMessage?: (text: string) => void }> = React.memo(
-  ({ onSendMessage }) => {
+const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => void }> =
+  React.memo(({ lang, onSendMessage }) => {
     const [draft, setDraft] = useState('');
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -423,17 +426,16 @@ const ChatInputBar: React.FC<{ onSendMessage?: (text: string) => void }> = React
         <input
           type="text"
           className="chat-input-field"
-          placeholder="Send a message..."
+          placeholder={tr(lang, 'Send a message...', 'Написать сообщение...')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button type="submit" className="chat-send-btn" title="Send">
+        <button type="submit" className="chat-send-btn" title={tr(lang, 'Send', 'Отправить')}>
           <Send size={14} />
         </button>
       </form>
     );
-  }
-);
+  });
 
 export const ChatWidget: React.FC<Props> = React.memo(
   ({ settings, items, stats, isPreview, onDeleteItem, onSendMessage }) => {
@@ -499,17 +501,18 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 showBadges={settings.showBadges}
                 chatModeration={settings.chatModeration}
                 highlightMessages={settings.highlightMessages}
+                lang={settings.lang}
                 onDeleteItem={onDeleteItem}
               />
             );
           })}
         </div>
 
-        {settings.chatField && <ChatInputBar onSendMessage={onSendMessage} />}
+        {settings.chatField && <ChatInputBar lang={settings.lang} onSendMessage={onSendMessage} />}
 
         {isPreview && settings.demoMode && (
           <div className="demo-badge">
-            <span className="pulse-dot" /> Demo Mode: Active
+            <span className="pulse-dot" /> {tr(settings.lang, 'Demo Mode: Active', 'Демо-режим: активен')}
           </div>
         )}
       </div>

@@ -19,7 +19,6 @@ import {
   ChatItem,
   ChatSettings,
   DEFAULT_SETTINGS,
-  Platform,
   PlatformStats,
   Skin,
   LayoutMode,
@@ -28,6 +27,7 @@ import {
 import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
 import { resolveSendPlatform } from '../utils/platform';
 import { playNotificationSound } from '../utils/sound';
+import { tr } from '../utils/i18n';
 import { ChatWidget } from './ChatWidget';
 import { StreamerbotToast } from './StreamerbotToast';
 import {
@@ -49,7 +49,6 @@ interface Props {
   sbConnected: boolean;
   tikfinityConnected: boolean;
   pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => void;
-  sendChatMessage: (text: string, platform: Platform) => void;
   removeItem: (id: string) => void;
 }
 
@@ -61,7 +60,6 @@ export const Configurator: React.FC<Props> = ({
   sbConnected,
   tikfinityConnected,
   pushItem,
-  sendChatMessage,
   removeItem,
 }) => {
   const [ytEmotes, setYtEmotes] = useState<Array<{ code: string; url: string }>>(() => {
@@ -163,9 +161,16 @@ export const Configurator: React.FC<Props> = ({
 
   const handleSendMessage = useCallback(
     (text: string) => {
-      sendChatMessage(text, resolveSendPlatform(settings));
+      pushItem({
+        kind: 'message',
+        platform: resolveSendPlatform(settings),
+        username: 'SaburYO',
+        color: '#e2b949',
+        badges: ['BROADCASTER'],
+        text,
+      });
     },
-    [sendChatMessage, settings]
+    [pushItem, settings]
   );
 
   const handleReset = () => {
@@ -215,7 +220,7 @@ export const Configurator: React.FC<Props> = ({
 
         <div className="sidebar-scroll">
           <div className="section-label">
-            <span>INTEGRATIONS</span>
+            <span>{tr(settings.lang, 'INTEGRATIONS', 'ИНТЕГРАЦИИ')}</span>
           </div>
 
           {/* Streamer.bot */}
@@ -227,7 +232,9 @@ export const Configurator: React.FC<Props> = ({
                   <span className="title-name">Streamer.bot</span>
                   <span className={`title-status ${sbConnected ? 'is-on' : 'is-off'}`}>
                     <span className={`status-dot-sm ${sbConnected ? 'ok' : 'off'}`} />
-                    {sbConnected ? 'Connected' : 'Disconnected'}
+                    {sbConnected
+                      ? tr(settings.lang, 'Connected', 'Подключено')
+                      : tr(settings.lang, 'Disconnected', 'Отключено')}
                   </span>
                 </span>
               </span>
@@ -279,7 +286,9 @@ export const Configurator: React.FC<Props> = ({
                   <span className="title-name">Speaker.bot</span>
                   <span className={`title-status ${settings.showSpeakerbot ? 'is-on' : 'is-off'}`}>
                     <span className={`status-dot-sm ${settings.showSpeakerbot ? 'ok' : 'off'}`} />
-                    {settings.showSpeakerbot ? 'Enabled' : 'Disabled'}
+                    {settings.showSpeakerbot
+                      ? tr(settings.lang, 'Enabled', 'Вкл.')
+                      : tr(settings.lang, 'Disabled', 'Выкл.')}
                   </span>
                 </span>
               </span>
@@ -400,7 +409,7 @@ export const Configurator: React.FC<Props> = ({
           </details>
 
           <div className="section-label">
-            <span>SETTINGS &amp; CUSTOMIZATION</span>
+            <span>{tr(settings.lang, 'SETTINGS & CUSTOMIZATION', 'НАСТРОЙКИ И ОФОРМЛЕНИЕ')}</span>
           </div>
 
           {/* Global Settings */}
@@ -409,8 +418,8 @@ export const Configurator: React.FC<Props> = ({
               <span className="title-left">
                 <Settings size={22} className="icon-gear" />
                 <span className="title-meta">
-                  <span className="title-name">Global Settings</span>
-                  <span className="title-sub">General, Events &amp; Filters</span>
+                  <span className="title-name">{tr(settings.lang, 'Global Settings', 'Общие настройки')}</span>
+                  <span className="title-sub">{tr(settings.lang, 'General, Events & Filters', 'Основные, события и фильтры')}</span>
                 </span>
               </span>
               <span className="title-right">
@@ -442,6 +451,7 @@ export const Configurator: React.FC<Props> = ({
                 </div>
                 <select value={settings.lang} onChange={(e) => set('lang', e.target.value)}>
                   <option value="en">English</option>
+                  <option value="ru">Русский</option>
                   <option value="de">Deutsch</option>
                   <option value="es-ES">Español</option>
                   <option value="fr-FR">Français</option>
@@ -832,8 +842,10 @@ export const Configurator: React.FC<Props> = ({
               <span className="title-left">
                 <Sliders size={22} className="icon-style" />
                 <span className="title-meta">
-                  <span className="title-name">Visual Styles</span>
-                  <span className="title-sub">Theme: Black &amp; Gold • Skin: {settings.skin}</span>
+                  <span className="title-name">{tr(settings.lang, 'Visual Styles', 'Внешний вид')}</span>
+                  <span className="title-sub">
+                    {tr(settings.lang, 'Theme: Black & Gold', 'Тема: Black & Gold')} • {tr(settings.lang, 'Skin', 'Скин')}: {settings.skin}
+                  </span>
                 </span>
               </span>
               <span className="title-right">
@@ -1025,7 +1037,7 @@ export const Configurator: React.FC<Props> = ({
           </details>
 
           <div className="section-label">
-            <span>STREAMING PLATFORMS</span>
+            <span>{tr(settings.lang, 'STREAMING PLATFORMS', 'СТРИМИНГ-ПЛАТФОРМЫ')}</span>
           </div>
 
           {/* Platforms */}
@@ -1457,7 +1469,7 @@ export const Configurator: React.FC<Props> = ({
           </div>
 
           <div className="section-label">
-            <span>ALERTS &amp; SERVICES</span>
+            <span>{tr(settings.lang, 'ALERTS & SERVICES', 'ДОНАТЫ И СЕРВИСЫ')}</span>
           </div>
 
           <div className="panel-grid-2">
@@ -1575,7 +1587,7 @@ export const Configurator: React.FC<Props> = ({
           </div>
 
           <div className="section-label">
-            <span>TEST EVENTS</span>
+            <span>{tr(settings.lang, 'TEST EVENTS', 'ТЕСТОВЫЕ СОБЫТИЯ')}</span>
           </div>
 
           <div className="test-events-row">
@@ -1589,11 +1601,15 @@ export const Configurator: React.FC<Props> = ({
                   username: 'SaburYO',
                   color: '#e2b949',
                   badges: ['BROADCASTER'],
-                  text: 'Test message from SaburYO Chat! \uD83D\uDD25',
+                  text: tr(
+                    settings.lang,
+                    'Test message from SaburYO Chat! \uD83D\uDD25',
+                    'Тестовое сообщение в SaburYO Chat! \uD83D\uDD25'
+                  ),
                 })
               }
             >
-              <MessageSquare size={14} /> Test Msg
+              <MessageSquare size={14} /> {tr(settings.lang, 'Test Msg', 'Тест сообщ.')}
             </button>
             <button
               type="button"
@@ -1603,12 +1619,12 @@ export const Configurator: React.FC<Props> = ({
                   kind: 'event',
                   platform: 'tiktok',
                   username: '@alex_live',
-                  eventTitle: 'TikTok Gift',
-                  text: 'sent 5x Rose \uD83C\uDF39',
+                  eventTitle: tr(settings.lang, 'TikTok Gift', 'Подарок TikTok'),
+                  text: tr(settings.lang, 'sent 5x Rose \uD83C\uDF39', 'отправил(а) 5x Rose \uD83C\uDF39'),
                 })
               }
             >
-              <Gift size={14} /> Test Gift
+              <Gift size={14} /> {tr(settings.lang, 'Test Gift', 'Тест подарка')}
             </button>
             <button
               type="button"
@@ -1618,12 +1634,12 @@ export const Configurator: React.FC<Props> = ({
                   kind: 'event',
                   platform: resolveSendPlatform(settings),
                   username: 'NewViewer',
-                  eventTitle: 'followed the channel',
+                  eventTitle: tr(settings.lang, 'followed the channel', 'подписался(ась) на канал'),
                   text: '',
                 })
               }
             >
-              <Bell size={14} /> Test Follow
+              <Bell size={14} /> {tr(settings.lang, 'Test Follow', 'Тест фоллоу')}
             </button>
             <button
               type="button"
@@ -1633,12 +1649,16 @@ export const Configurator: React.FC<Props> = ({
                   kind: 'event',
                   platform: 'twitch',
                   username: 'StreamFan99',
-                  eventTitle: 'New Subscription',
-                  text: 'Subscribed at Tier 1 (3 months) \uD83C\uDF89',
+                  eventTitle: tr(settings.lang, 'New Subscription', 'Новая подписка'),
+                  text: tr(
+                    settings.lang,
+                    'Subscribed at Tier 1 (3 months) \uD83C\uDF89',
+                    'Подписка Tier 1 (3 мес.) \uD83C\uDF89'
+                  ),
                 })
               }
             >
-              <Zap size={14} /> Test Sub
+              <Zap size={14} /> {tr(settings.lang, 'Test Sub', 'Тест саба')}
             </button>
           </div>
         </div>
@@ -1647,14 +1667,22 @@ export const Configurator: React.FC<Props> = ({
             <button className="btn-gold" onClick={handleCopyUrl}>
               <span className="btn-gold-main">
                 {copied ? <Check size={16} /> : <Link2 size={16} />}
-                {copied ? 'COPIED!' : 'COPY WIDGET URL'}
+                {copied
+                  ? tr(settings.lang, 'COPIED!', 'СКОПИРОВАНО!')
+                  : tr(settings.lang, 'COPY WIDGET URL', 'ССЫЛКА ДЛЯ OBS')}
               </span>
-              <span className="btn-gold-sub">Copy to OBS Browser Source</span>
+              <span className="btn-gold-sub">
+                {tr(settings.lang, 'Copy to OBS Browser Source', 'Вставить в Browser Source OBS')}
+              </span>
             </button>
             <button className="btn-secondary" onClick={() => setImportOpen(true)}>
-              <Upload size={15} /> Import Settings
+              <Upload size={15} /> {tr(settings.lang, 'Import Settings', 'Импорт')}
             </button>
-            <button className="btn-secondary" title="Reset Settings" onClick={handleReset}>
+            <button
+              className="btn-secondary"
+              title={tr(settings.lang, 'Reset Settings', 'Сбросить настройки')}
+              onClick={handleReset}
+            >
               <RotateCcw size={15} />
             </button>
           </div>

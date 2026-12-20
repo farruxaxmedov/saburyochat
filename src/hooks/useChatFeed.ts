@@ -3,6 +3,7 @@ import { StreamerbotClient } from '@streamerbot/client';
 import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
 import { playNotificationSound } from '../utils/sound';
 import { speakWithSpeakerbot, disconnectSpeakerbot } from '../utils/speakerbot';
+import { tr } from '../utils/i18n';
 
 const MAX_ITEMS = 50;
 const DEDUP_WINDOW_MS = 5000;
@@ -112,7 +113,6 @@ export function useChatFeed(settings: ChatSettings) {
   const demoIndex = useRef(0);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
-  const sbClientRef = useRef<StreamerbotClient | null>(null);
 
   const hideTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const recentEventsRef = useRef<Map<string, number>>(new Map());
@@ -268,7 +268,6 @@ export function useChatFeed(settings: ChatSettings) {
         onConnect: () => setSbConnected(true),
         onDisconnect: () => setSbConnected(false),
       });
-      sbClientRef.current = client;
 
       client.on('Twitch.ChatMessage', (payload: any) => {
         if (!settingsRef.current.showTwitchMessages) return;
@@ -629,7 +628,6 @@ export function useChatFeed(settings: ChatSettings) {
     }
 
     return () => {
-      sbClientRef.current = null;
       client?.disconnect();
       setSbConnected(false);
     };
@@ -689,25 +687,30 @@ export function useChatFeed(settings: ChatSettings) {
               text: parsed.data.comment || parsed.data.message || '',
             });
           } else if (parsed.event === 'member' && parsed.data) {
-            if (!settingsRef.current.showTikTokJoins) return;
+            const cur = settingsRef.current;
+            if (!cur.showTikTokJoins) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
               username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#25f4ee',
-              eventTitle: 'joined the stream',
+              eventTitle: tr(cur.lang, 'joined the stream', 'зашёл(а) на стрим'),
               text: '',
             });
           } else if (parsed.event === 'gift' && parsed.data) {
-            if (!settingsRef.current.showTikTokGifts) return;
+            const cur = settingsRef.current;
+            if (!cur.showTikTokGifts) return;
+            const repeat = parsed.data.repeatCount || 1;
+            const gift = parsed.data.giftName || tr(cur.lang, 'Gift', 'подарок');
             pushItem({
               kind: 'event',
               platform: 'tiktok',
               username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: 'TikTok Gift',
-              text: `sent ${parsed.data.repeatCount || 1}x ${parsed.data.giftName || 'Gift'} \uD83C\uDF81`,
+              eventTitle: tr(cur.lang, 'TikTok Gift', 'Подарок TikTok'),
+              text: tr(cur.lang, `sent ${repeat}x ${gift} \uD83C\uDF81`, `отправил(а) ${repeat}x ${gift} \uD83C\uDF81`),
             });
           } else if (parsed.event === 'roomUser' && typeof parsed.data?.viewerCount === 'number') {
             setStats((prev) => ({ ...prev, tiktok: parsed.data.viewerCount }));
@@ -715,23 +718,26 @@ export function useChatFeed(settings: ChatSettings) {
             if (typeof parsed.data.totalLikeCount === 'number') {
               setStats((prev) => ({ ...prev, tiktokLikes: parsed.data.totalLikeCount }));
             }
-            if (!settingsRef.current.showTikTokLikes) return;
+            const cur = settingsRef.current;
+            if (!cur.showTikTokLikes) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
             if (isDuplicateEvent(`tt:like:${username}`)) return;
+            const count = parsed.data.likeCount || 1;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: `liked the stream (${parsed.data.likeCount || 1}x) ❤️`,
+              eventTitle: tr(cur.lang, `liked the stream (${count}x) ❤️`, `поставил(а) лайк (${count}x) ❤️`),
               text: '',
             });
           } else if (parsed.event === 'social' && parsed.data) {
+            const cur = settingsRef.current;
             const action = String(parsed.data.displayType || parsed.data.label || '').toLowerCase();
             const isShare = action.includes('share');
-            if (isShare && !settingsRef.current.showTikTokShares) return;
-            if (!isShare && !settingsRef.current.showTikTokFollows) return;
+            if (isShare && !cur.showTikTokShares) return;
+            if (!isShare && !cur.showTikTokFollows) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
             pushItem({
               kind: 'event',
@@ -739,18 +745,21 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: isShare ? 'shared the stream' : 'followed on TikTok',
+              eventTitle: isShare
+                ? tr(cur.lang, 'shared the stream', 'поделился(ась) стримом')
+                : tr(cur.lang, 'followed on TikTok', 'подписался(ась) на TikTok'),
               text: '',
             });
           } else if (parsed.event === 'subscribe' && parsed.data) {
-            if (!settingsRef.current.showTikTokSubs) return;
+            const cur = settingsRef.current;
+            if (!cur.showTikTokSubs) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
               username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: 'subscribed on TikTok',
+              eventTitle: tr(cur.lang, 'subscribed on TikTok', 'оформил(а) подписку на TikTok'),
               text: '',
             });
           }
@@ -775,47 +784,12 @@ export function useChatFeed(settings: ChatSettings) {
     [pushItem]
   );
 
-  const sendChatMessage = useCallback(
-    (text: string, platform: Platform) => {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-
-      const client = sbClientRef.current as any;
-      if (client && sbConnected) {
-        try {
-          if (typeof client.doAction === 'function') {
-            client.doAction(
-              { name: '[Twitch][YouTube][Kick] Msgs/Cmds' },
-              { message: trimmed, platform }
-            ).catch(() => {});
-          }
-        } catch {
-          // ignore send errors
-        }
-      }
-
-      pushItem(
-        {
-          kind: 'message',
-          platform,
-          username: 'SaburYO',
-          color: '#e2b949',
-          badges: ['BROADCASTER'],
-          text: trimmed,
-        },
-        { force: true }
-      );
-    },
-    [pushItem, sbConnected]
-  );
-
   return {
     items,
     sbConnected,
     tikfinityConnected,
     stats,
     pushItem: pushForcedItem,
-    sendChatMessage,
     removeItem,
   };
 }
