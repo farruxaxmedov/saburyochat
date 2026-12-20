@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
 import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
@@ -439,6 +439,18 @@ const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => v
 
 export const ChatWidget: React.FC<Props> = React.memo(
   ({ settings, items, stats, isPreview, onDeleteItem, onSendMessage }) => {
+    const feedRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+      const el = feedRef.current;
+      if (!el || settings.layout === 'horizontal') return;
+      if (settings.newMessagesFrom === 'ttb') {
+        el.scrollTop = 0;
+      } else {
+        el.scrollTop = el.scrollHeight;
+      }
+    }, [items.length, settings.layout, settings.newMessagesFrom]);
+
     const visiblePlatforms = useMemo<Platform[]>(
       () =>
         (['twitch', 'youtube', 'kick', 'tiktok'] as Platform[]).filter((p) => {
@@ -476,7 +488,10 @@ export const ChatWidget: React.FC<Props> = React.memo(
           />
         )}
 
-        <div className={`chat-feed layout-${settings.layout} ${settings.scrollbar ? 'has-scrollbar' : ''}`}>
+        <div
+          ref={feedRef}
+          className={`chat-feed layout-${settings.layout} ${settings.scrollbar ? 'has-scrollbar' : ''}`}
+        >
           {items.map((item, idx) => {
             const prev = idx > 0 ? items[idx - 1] : null;
             const isGrouped =
