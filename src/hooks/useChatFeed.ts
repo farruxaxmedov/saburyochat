@@ -303,6 +303,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'message',
           platform: 'youtube',
           username: d.user?.name || d.author?.name || 'YouTubeUser',
+          avatar: d.user?.profileImageUrl || d.author?.profileImageUrl || undefined,
           color: '#ff4e45',
           badges: d.user?.isSponsor ? ['MEMBER'] : [],
           text: d.message || d.text || '',
@@ -317,6 +318,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'message',
           platform: 'kick',
           username: d.user?.name || d.sender?.username || 'KickUser',
+          avatar: d.user?.profileImageUrl || d.sender?.profile_pic || d.user?.profilePic || undefined,
           color: '#53fc18',
           text: d.text || d.message || d.content || '',
         });
@@ -590,8 +592,20 @@ export function useChatFeed(settings: ChatSettings) {
               kind: 'message',
               platform: 'tiktok',
               username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#25f4ee',
               text: parsed.data.comment || '',
+            });
+          } else if (parsed.event === 'member' && parsed.data) {
+            if (!settingsRef.current.showTikTokJoins) return;
+            pushItem({
+              kind: 'event',
+              platform: 'tiktok',
+              username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
+              color: '#25f4ee',
+              eventTitle: 'joined the stream',
+              text: '',
             });
           } else if (parsed.event === 'gift' && parsed.data) {
             if (!settingsRef.current.showTikTokGifts) return;

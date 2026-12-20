@@ -105,6 +105,7 @@ const AvatarImg: React.FC<{ src?: string; username: string; fallbackColor: strin
         alt={username}
         className="chat-avatar"
         decoding="async"
+        referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
       />
     );
