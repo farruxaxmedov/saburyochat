@@ -10,7 +10,6 @@ import {
 
 const VALID_SKINS: readonly Skin[] = [
   'neon-glass',
-  'crystal-glass',
   'minimal',
   'bubbles',
   'cyber',
