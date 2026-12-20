@@ -67,7 +67,7 @@ To send messages to **TikTok** directly from the SaburyoChat **Chat Field**, lin
    Go to `Chatbot → Streamer.Bot Messages` in TikFinity and check **Allow Streamer.Bot to push messages to TikFinity**.
 
 <img width="1012" height="245" alt="image" src="https://github.com/user-attachments/assets/0d5fdd4e-7400-4a9d-9381-ac9fa242f6c9" />
-##
+
 ## 💻 Chat Field Commands
 
 When **Chat Field** is enabled in Global Settings, you can run moderation and stream commands directly from the input box:
