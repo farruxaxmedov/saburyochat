@@ -1,6 +1,6 @@
 export type Platform = 'twitch' | 'tiktok' | 'youtube' | 'kick';
 
-export type Skin = 'neon-glass' | 'minimal' | 'bubbles' | 'cyber' | 'kimballs' | 'nutting' | 'star-wars';
+export type Skin = 'neon-glass' | 'crystal-glass' | 'minimal' | 'bubbles' | 'cyber' | 'kimballs' | 'nutting' | 'star-wars';
 export type LayoutMode = 'vertical' | 'one-line' | 'horizontal';
 export type AnimationMode = 'none' | 'slideUp' | 'fadeIn' | 'popIn';
 export type TextAlignment = 'ltr' | 'rtl' | 'cc';

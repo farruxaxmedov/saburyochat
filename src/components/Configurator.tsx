@@ -902,6 +902,7 @@ export const Configurator: React.FC<Props> = ({
                   onChange={(e) => set('skin', e.target.value as Skin)}
                 >
                   <option value="neon-glass">Neon Glass</option>
+                  <option value="crystal-glass">{tr(settings.lang, 'Crystal Glass', 'Прозрачное стекло')}</option>
                   <option value="minimal">Minimal</option>
                   <option value="bubbles">Bubbles</option>
                   <option value="cyber">Cyber</option>

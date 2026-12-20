@@ -1054,6 +1054,14 @@ details[open] .chev {
   backdrop-filter: blur(8px);
 }
 
+.skin-crystal-glass .chat-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)) !important;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
 .layout-one-line .chat-row {
   flex-wrap: nowrap;
   white-space: nowrap;

@@ -146,6 +146,8 @@ export function useChatFeed(settings: ChatSettings) {
     setItems((prev) => prev.filter((x) => x.id !== id));
   }, []);
 
+  const seenTikTokLikeUsersRef = useRef<Set<string>>(new Set());
+
   const isDuplicateEvent = useCallback((key: string): boolean => {
     const now = Date.now();
     // Prune expired keys
@@ -724,7 +726,13 @@ export function useChatFeed(settings: ChatSettings) {
             const cur = settingsRef.current;
             if (!cur.showTikTokLikes) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
-            if (isDuplicateEvent(`tt:like:${username}`)) return;
+            const likeUserKey = String(parsed.data.uniqueId || username).toLowerCase();
+            if (seenTikTokLikeUsersRef.current.has(likeUserKey)) return;
+            if (seenTikTokLikeUsersRef.current.size >= 500) {
+              const oldest = seenTikTokLikeUsersRef.current.values().next().value;
+              if (oldest !== undefined) seenTikTokLikeUsersRef.current.delete(oldest);
+            }
+            seenTikTokLikeUsersRef.current.add(likeUserKey);
             const count = parsed.data.likeCount || 1;
             pushItem({
               kind: 'event',
