@@ -441,7 +441,72 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: 'twitch',
           username: d?.from_broadcaster_user_name || d?.user?.name || 'Raider',
-          eventTitle: `raided with ${viewers} viewers`,
+          eventTitle: tr(settingsRef.current.lang, `raided with ${viewers} viewers`, `рейд с ${viewers} зрителями`),
+          text: '',
+        });
+      });
+
+      (client as any).on('Twitch.WatchStreak', (payload: any) => {
+        const cur = settingsRef.current;
+        if (!cur.showTwitchWatchStreak) return;
+        const d = payload?.data;
+        const streak = d?.watchStreak ?? d?.streak ?? d?.count ?? 1;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: d?.user?.name || d?.displayName || 'Viewer',
+          eventTitle: tr(cur.lang, `watch streak: ${streak} streams`, `серия просмотров: ${streak}`),
+          text: d?.message || '',
+        });
+      });
+
+      (client as any).on('Twitch.HypeTrainStart', () => {
+        const cur = settingsRef.current;
+        if (!cur.showTwitchHypeTrain) return;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: 'Twitch',
+          eventTitle: tr(cur.lang, 'Hype Train started!', 'Начался хайповоз (Hype Train)!'),
+          text: '',
+        });
+      });
+
+      (client as any).on('Twitch.HypeTrainEnd', (payload: any) => {
+        const cur = settingsRef.current;
+        if (!cur.showTwitchHypeTrain) return;
+        const level = payload?.data?.level ?? 1;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: 'Twitch',
+          eventTitle: tr(cur.lang, `Hype Train ended (lvl ${level})`, `Хайповоз завершён (ур. ${level})`),
+          text: '',
+        });
+      });
+
+      (client as any).on('Twitch.GoalBegin', (payload: any) => {
+        const cur = settingsRef.current;
+        if (!cur.showTwitchGoals) return;
+        const d = payload?.data;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: 'Twitch',
+          eventTitle: tr(cur.lang, `Goal started: ${d?.description || d?.type || ''}`, `Новая цель: ${d?.description || d?.type || ''}`),
+          text: '',
+        });
+      });
+
+      (client as any).on('Twitch.GoalEnd', (payload: any) => {
+        const cur = settingsRef.current;
+        if (!cur.showTwitchGoals) return;
+        const d = payload?.data;
+        pushItem({
+          kind: 'event',
+          platform: 'twitch',
+          username: 'Twitch',
+          eventTitle: tr(cur.lang, `Goal ended: ${d?.description || d?.type || ''}`, `Цель завершена: ${d?.description || d?.type || ''}`),
           text: '',
         });
       });
@@ -747,6 +812,19 @@ export function useChatFeed(settings: ChatSettings) {
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
               eventTitle: tr(cur.lang, `liked the stream (${count}x) ❤️`, `поставил(а) лайк (${count}x) ❤️`),
+              text: '',
+            });
+          } else if (parsed.event === 'share' && parsed.data) {
+            const cur = settingsRef.current;
+            if (!cur.showTikTokShares) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            pushItem({
+              kind: 'event',
+              platform: 'tiktok',
+              username,
+              avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
+              color: '#ff2c55',
+              eventTitle: tr(cur.lang, 'shared the stream', 'поделился(ась) стримом'),
               text: '',
             });
           } else if (parsed.event === 'follow' && parsed.data) {
