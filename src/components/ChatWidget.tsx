@@ -440,10 +440,21 @@ const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => v
 export const ChatWidget: React.FC<Props> = React.memo(
   ({ settings, items, stats, isPreview, onDeleteItem, onSendMessage }) => {
     const feedRef = useRef<HTMLDivElement>(null);
+    const isAtBottomRef = useRef(true);
+
+    const handleFeedScroll = () => {
+      const el = feedRef.current;
+      if (!el) return;
+      if (settings.newMessagesFrom === 'ttb') {
+        isAtBottomRef.current = el.scrollTop <= 40;
+      } else {
+        isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 40;
+      }
+    };
 
     useEffect(() => {
       const el = feedRef.current;
-      if (!el || settings.layout === 'horizontal') return;
+      if (!el || settings.layout === 'horizontal' || !isAtBottomRef.current) return;
       if (settings.newMessagesFrom === 'ttb') {
         el.scrollTop = 0;
       } else {
@@ -490,6 +501,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
 
         <div
           ref={feedRef}
+          onScroll={handleFeedScroll}
           className={`chat-feed layout-${settings.layout} ${settings.scrollbar ? 'has-scrollbar' : ''}`}
         >
           {items.map((item, idx) => {
