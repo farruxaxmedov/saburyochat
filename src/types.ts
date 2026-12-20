@@ -188,7 +188,7 @@ export const DEFAULT_SETTINGS: ChatSettings = {
   showTikTok: false,
   showTikTokMessages: true,
   showTikTokFollows: true,
-  showTikTokLikes: false,
+  showTikTokLikes: true,
   showTikTokJoins: false,
   showTikTokShares: false,
   showTikTokGifts: true,
