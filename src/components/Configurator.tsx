@@ -19,6 +19,7 @@ import {
   ChatItem,
   ChatSettings,
   DEFAULT_SETTINGS,
+  Platform,
   PlatformStats,
   Skin,
   LayoutMode,
@@ -49,6 +50,7 @@ interface Props {
   sbConnected: boolean;
   tikfinityConnected: boolean;
   pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => void;
+  sendChatMessage: (text: string, platform: Platform) => void;
   removeItem: (id: string) => void;
 }
 
@@ -60,6 +62,7 @@ export const Configurator: React.FC<Props> = ({
   sbConnected,
   tikfinityConnected,
   pushItem,
+  sendChatMessage,
   removeItem,
 }) => {
   const [ytEmotes, setYtEmotes] = useState<Array<{ code: string; url: string }>>(() => {
@@ -161,16 +164,9 @@ export const Configurator: React.FC<Props> = ({
 
   const handleSendMessage = useCallback(
     (text: string) => {
-      pushItem({
-        kind: 'message',
-        platform: resolveSendPlatform(settings),
-        username: 'SaburYO',
-        color: '#e2b949',
-        badges: ['BROADCASTER'],
-        text,
-      });
+      sendChatMessage(text, resolveSendPlatform(settings));
     },
-    [pushItem, settings]
+    [sendChatMessage, settings]
   );
 
   const handleReset = () => {
