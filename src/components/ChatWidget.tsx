@@ -290,6 +290,7 @@ const ChatItemRow: React.FC<{
   showPlatformIcons: boolean;
   showBadges: boolean;
   chatModeration: boolean;
+  highlightMessages: boolean;
   onDeleteItem?: (id: string) => void;
 }> = React.memo(
   ({
@@ -303,15 +304,18 @@ const ChatItemRow: React.FC<{
     showPlatformIcons,
     showBadges,
     chatModeration,
+    highlightMessages,
     onDeleteItem,
   }) => {
     const meta = PLATFORM_META[item.platform];
+    const isHighlighted =
+      highlightMessages && item.kind === 'message' && /\bsaburyo\b/i.test(item.text);
 
     return (
       <div
         className={`chat-card ${item.kind === 'event' ? 'is-event' : ''} ${
           isGrouped ? 'is-grouped' : ''
-        } ${
+        } ${isHighlighted ? 'is-highlighted' : ''} ${
           enablePowerUp && item.platform === 'twitch' && item.kind === 'event'
             ? 'powerup-effect'
             : ''
@@ -470,7 +474,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
           />
         )}
 
-        <div className={`chat-feed layout-${settings.layout}`}>
+        <div className={`chat-feed layout-${settings.layout} ${settings.scrollbar ? 'has-scrollbar' : ''}`}>
           {items.map((item, idx) => {
             const prev = idx > 0 ? items[idx - 1] : null;
             const isGrouped =
@@ -494,6 +498,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 showPlatformIcons={settings.showPlatformIcons}
                 showBadges={settings.showBadges}
                 chatModeration={settings.chatModeration}
+                highlightMessages={settings.highlightMessages}
                 onDeleteItem={onDeleteItem}
               />
             );
