@@ -486,15 +486,26 @@ export const ChatWidget: React.FC<Props> = React.memo(
   ({ settings, items, stats, isPreview, onDeleteItem, onSendMessage }) => {
     const feedRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
+    const isHoveredRef = useRef(false);
+    const [hasNewMessages, setHasNewMessages] = useState(false);
 
     const handleFeedScroll = () => {
       const el = feedRef.current;
       if (!el) return;
-      if (settings.newMessagesFrom === 'ttb') {
-        isAtBottomRef.current = el.scrollTop <= 150;
-      } else {
-        isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 150;
-      }
+      const atBottom =
+        settings.newMessagesFrom === 'ttb'
+          ? el.scrollTop <= 150
+          : el.scrollHeight - el.scrollTop - el.clientHeight <= 150;
+      isAtBottomRef.current = atBottom;
+      if (atBottom) setHasNewMessages(false);
+    };
+
+    const scrollToLatest = () => {
+      const el = feedRef.current;
+      if (!el) return;
+      isAtBottomRef.current = true;
+      setHasNewMessages(false);
+      el.scrollTop = settings.newMessagesFrom === 'ttb' ? 0 : el.scrollHeight;
     };
 
     const lastItemId = items.length > 0 ? items[items.length - 1].id : '';
@@ -502,7 +513,11 @@ export const ChatWidget: React.FC<Props> = React.memo(
 
     useEffect(() => {
       const el = feedRef.current;
-      if (!el || settings.layout === 'horizontal' || !isAtBottomRef.current) return;
+      if (!el || settings.layout === 'horizontal') return;
+      if (!isAtBottomRef.current || isHoveredRef.current) {
+        if (items.length > 0) setHasNewMessages(true);
+        return;
+      }
       const raf = requestAnimationFrame(() => {
         if (settings.newMessagesFrom === 'ttb') {
           el.scrollTop = 0;
@@ -553,6 +568,12 @@ export const ChatWidget: React.FC<Props> = React.memo(
         <div
           ref={feedRef}
           onScroll={handleFeedScroll}
+          onMouseEnter={() => {
+            isHoveredRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+          }}
           className={`chat-feed layout-${settings.layout} ${settings.scrollbar ? 'has-scrollbar' : ''}`}
         >
           {items.map((item, idx) => {
@@ -585,6 +606,18 @@ export const ChatWidget: React.FC<Props> = React.memo(
             );
           })}
         </div>
+
+        {hasNewMessages && settings.layout !== 'horizontal' && (
+          <button
+            type="button"
+            className="scroll-bottom-btn"
+            onClick={scrollToLatest}
+          >
+            {settings.newMessagesFrom === 'ttb'
+              ? tr(settings.lang, '↑ New messages', '↑ Новые сообщения')
+              : tr(settings.lang, '↓ New messages', '↓ Новые сообщения')}
+          </button>
+        )}
 
         {settings.chatField && <ChatInputBar lang={settings.lang} onSendMessage={onSendMessage} />}
 

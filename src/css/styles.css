@@ -1485,3 +1485,27 @@ details[open] .chev {
 .sb-toast-close:hover {
   color: #ffffff;
 }
+
+.scroll-bottom-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 185, 73, 0.55);
+  background: rgba(18, 20, 26, 0.92);
+  color: #f3d27a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.scroll-bottom-btn:hover {
+  background: rgba(226, 185, 73, 0.18);
+  transform: translateX(-50%) translateY(-1px);
+}
