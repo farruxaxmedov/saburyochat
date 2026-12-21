@@ -84,34 +84,78 @@ const BADGE_SVG_MAP: Record<string, string> = {
   BOT: './images/badges/badge-bot.svg',
 };
 
-const AvatarImg: React.FC<{ src?: string; username: string; fallbackColor: string }> = React.memo(
-  ({ src, username, fallbackColor }) => {
-    const [failed, setFailed] = useState(false);
+const twitchAvatarCache = new Map<string, string | null>();
+const twitchAvatarInflight = new Map<string, Promise<string | null>>();
 
-    useEffect(() => {
-      setFailed(false);
-    }, [src]);
+function fetchTwitchAvatar(username: string): Promise<string | null> {
+  const login = username.trim().toLowerCase().replace(/^@/, '');
+  if (!login) return Promise.resolve(null);
+  if (twitchAvatarCache.has(login)) {
+    return Promise.resolve(twitchAvatarCache.get(login) ?? null);
+  }
+  const existing = twitchAvatarInflight.get(login);
+  if (existing) return existing;
+  const req = fetch(`https://decapi.me/twitch/avatar/${encodeURIComponent(login)}`)
+    .then((res) => (res.ok ? res.text() : ''))
+    .then((text) => {
+      const url = text.trim();
+      const valid = url.startsWith('http://') || url.startsWith('https://') ? url : null;
+      twitchAvatarCache.set(login, valid);
+      return valid;
+    })
+    .catch(() => {
+      twitchAvatarCache.set(login, null);
+      return null;
+    })
+    .finally(() => {
+      twitchAvatarInflight.delete(login);
+    });
+  twitchAvatarInflight.set(login, req);
+  return req;
+}
 
-    if (!src || failed) {
-      return (
-        <div className="chat-avatar chat-avatar-fallback" style={{ background: fallbackColor }}>
-          {username.slice(0, 1).toUpperCase()}
-        </div>
-      );
+const AvatarImg: React.FC<{
+  src?: string;
+  username: string;
+  fallbackColor: string;
+  platform?: Platform;
+}> = React.memo(({ src, username, fallbackColor, platform }) => {
+  const [failed, setFailed] = useState(false);
+  const [resolvedSrc, setResolvedSrc] = useState<string | undefined>(src);
+
+  useEffect(() => {
+    setFailed(false);
+    setResolvedSrc(src);
+    if (!src && platform === 'twitch' && username) {
+      let active = true;
+      fetchTwitchAvatar(username).then((url) => {
+        if (active && url) setResolvedSrc(url);
+      });
+      return () => {
+        active = false;
+      };
     }
+  }, [src, platform, username]);
 
+  if (!resolvedSrc || failed) {
     return (
-      <img
-        src={src}
-        alt={username}
-        className="chat-avatar"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-      />
+      <div className="chat-avatar chat-avatar-fallback" style={{ background: fallbackColor }}>
+        {username.slice(0, 1).toUpperCase()}
+      </div>
     );
   }
-);
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={username}
+      className="chat-avatar"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+});
 
 const PlatformLogoImg: React.FC<{
   src: string;
@@ -353,6 +397,7 @@ const ChatItemRow: React.FC<{
               <div className="chat-avatar-col">
                 {!isGrouped && (
                   <AvatarImg
+                    platform={item.platform}
                     src={item.avatar}
                     username={item.username}
                     fallbackColor={item.color || meta.color}
