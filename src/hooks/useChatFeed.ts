@@ -347,51 +347,60 @@ export function useChatFeed(settings: ChatSettings) {
       });
 
       client.on('Twitch.Sub', (payload: any) => {
-        if (!settingsRef.current.showTwitchSubs) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchSubs) return;
         const d = payload?.data;
         pushItem({
           kind: 'event',
           platform: 'twitch',
-          username: d?.user?.name || d?.displayName || 'Subscriber',
-          eventTitle: 'subscribed',
+          username: d?.user?.displayName || d?.user?.name || d?.user_name || d?.displayName || 'Subscriber',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'subscribed', 'оформил(а) подписку'),
           text: d?.message?.message || '',
         });
       });
 
       client.on('Twitch.ReSub', (payload: any) => {
-        if (!settingsRef.current.showTwitchSubs) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchSubs) return;
         const d = payload?.data;
         const months = d?.cumulativeMonths || d?.months || 1;
         pushItem({
           kind: 'event',
           platform: 'twitch',
-          username: d?.user?.name || d?.displayName || 'Subscriber',
-          eventTitle: `resubscribed (${months} mo)`,
+          username: d?.user?.displayName || d?.user?.name || d?.user_name || d?.displayName || 'Subscriber',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `resubscribed (${months} mo)`, `продлил(а) подписку (${months} мес.)`),
           text: d?.message?.message || '',
         });
       });
 
       client.on('Twitch.GiftSub', (payload: any) => {
-        if (!settingsRef.current.showTwitchGiftedSubs) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchGiftedSubs) return;
         const d = payload?.data;
+        const recipient = d?.recipient?.displayName || d?.recipient?.name || 'a viewer';
         pushItem({
           kind: 'event',
           platform: 'twitch',
-          username: d?.user?.name || 'Gifter',
-          eventTitle: `gifted a sub to ${d?.recipient?.name || 'a viewer'}`,
+          username: d?.user?.displayName || d?.user?.name || d?.user_name || 'Gifter',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `gifted a sub to ${recipient}`, `подарил(а) подписку ${recipient}`),
           text: '',
         });
       });
 
       client.on('Twitch.GiftBomb', (payload: any) => {
-        if (!settingsRef.current.showTwitchMassGiftedSubs) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchMassGiftedSubs) return;
         const d = payload?.data;
         const count = d?.total || d?.gifts || 1;
         pushItem({
           kind: 'event',
           platform: 'twitch',
-          username: d?.user?.name || 'Gifter',
-          eventTitle: `gifted ${count} subs`,
+          username: d?.user?.displayName || d?.user?.name || d?.user_name || 'Gifter',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `gifted ${count} subs`, `подарил(а) ${count} подписок`),
           text: '',
         });
       });
