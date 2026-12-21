@@ -774,10 +774,12 @@ export function useChatFeed(settings: ChatSettings) {
           } else if (parsed.event === 'member' && parsed.data) {
             const cur = settingsRef.current;
             if (!cur.showTikTokJoins) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            if (isDuplicateEvent(`tt:member:${String(parsed.data.uniqueId || username).toLowerCase()}`)) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
-              username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#25f4ee',
               eventTitle: tr(cur.lang, 'joined the stream', 'зашёл(а) на стрим'),
@@ -786,12 +788,19 @@ export function useChatFeed(settings: ChatSettings) {
           } else if (parsed.event === 'gift' && parsed.data) {
             const cur = settingsRef.current;
             if (!cur.showTikTokGifts) return;
+            // For streakable TikTok gifts (giftType === 1), skip intermediate updates and wait for repeatEnd
+            if (parsed.data.giftType === 1 && parsed.data.repeatEnd === false) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
             const repeat = parsed.data.repeatCount || 1;
             const gift = parsed.data.giftName || tr(cur.lang, 'Gift', 'подарок');
+            const giftKey = parsed.data.msgId || parsed.data.groupId
+              ? `tt:gift:id:${parsed.data.msgId || parsed.data.groupId}`
+              : `tt:gift:${String(parsed.data.uniqueId || username).toLowerCase()}:${gift}:${repeat}`;
+            if (isDuplicateEvent(giftKey)) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
-              username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
               eventTitle: tr(cur.lang, 'TikTok Gift', 'Подарок TikTok'),
@@ -874,10 +883,12 @@ export function useChatFeed(settings: ChatSettings) {
           } else if (parsed.event === 'subscribe' && parsed.data) {
             const cur = settingsRef.current;
             if (!cur.showTikTokSubs) return;
+            const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
+            if (isDuplicateEvent(`tt:sub:${String(parsed.data.uniqueId || username).toLowerCase()}`)) return;
             pushItem({
               kind: 'event',
               platform: 'tiktok',
-              username: parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser',
+              username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
               eventTitle: tr(cur.lang, 'subscribed on TikTok', 'оформил(а) подписку на TikTok'),
