@@ -672,7 +672,6 @@ export const ChatWidget: React.FC<Props> = React.memo(
   ({ settings, items, stats, hypeTrain, isPreview, onDeleteItem, onSendMessage }) => {
     const feedRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
-    const isHoveredRef = useRef(false);
     const [hasNewMessages, setHasNewMessages] = useState(false);
 
     const handleFeedScroll = useCallback(() => {
@@ -700,18 +699,24 @@ export const ChatWidget: React.FC<Props> = React.memo(
     useEffect(() => {
       const el = feedRef.current;
       if (!el || settings.layout === 'horizontal') return;
-      if (!isAtBottomRef.current || isHoveredRef.current) {
+      if (!isAtBottomRef.current) {
         if (items.length > 0) setHasNewMessages(true);
         return;
       }
-      const raf = requestAnimationFrame(() => {
+      const syncScroll = () => {
+        if (!isAtBottomRef.current) return;
         if (settings.newMessagesFrom === 'ttb') {
           el.scrollTop = 0;
         } else {
           el.scrollTop = el.scrollHeight;
         }
-      });
-      return () => cancelAnimationFrame(raf);
+      };
+      const raf = requestAnimationFrame(syncScroll);
+      const timer = setTimeout(syncScroll, 60);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
     }, [items.length, lastItemId, firstItemId, settings.layout, settings.newMessagesFrom]);
 
     const visiblePlatforms = useMemo<Platform[]>(
@@ -789,12 +794,6 @@ export const ChatWidget: React.FC<Props> = React.memo(
         <div
           ref={feedRef}
           onScroll={handleFeedScroll}
-          onMouseEnter={() => {
-            isHoveredRef.current = true;
-          }}
-          onMouseLeave={() => {
-            isHoveredRef.current = false;
-          }}
           className={`chat-feed layout-${settings.layout} ${settings.scrollbar ? 'has-scrollbar' : ''}`}
         >
           {items.map((item, idx) => {
