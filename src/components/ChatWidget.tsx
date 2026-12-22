@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
-import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchGoalState } from '../types';
+import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
 
 interface Props {
@@ -8,7 +8,6 @@ interface Props {
   items: ChatItem[];
   stats: PlatformStats;
   hypeTrain?: HypeTrainState | null;
-  twitchGoals?: TwitchGoalState[];
   isPreview?: boolean;
   onDeleteItem?: (id: string) => void;
   onSendMessage?: (text: string) => void;
@@ -670,7 +669,7 @@ const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => v
   });
 
 export const ChatWidget: React.FC<Props> = React.memo(
-  ({ settings, items, stats, hypeTrain, twitchGoals, isPreview, onDeleteItem, onSendMessage }) => {
+  ({ settings, items, stats, hypeTrain, isPreview, onDeleteItem, onSendMessage }) => {
     const feedRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
     const isHoveredRef = useRef(false);
@@ -768,49 +767,24 @@ export const ChatWidget: React.FC<Props> = React.memo(
           />
         )}
 
-        {settings.showTwitch &&
-          ((settings.showTwitchHypeTrainBar && hypeTrain?.active) ||
-            (settings.showTwitchGoalsBars && twitchGoals && twitchGoals.length > 0)) && (
-            <div className="twitch-progress-stack">
-              {settings.showTwitchHypeTrainBar && hypeTrain?.active && (
-                <div className="twitch-progress-bar is-hype">
-                  <div className="twitch-progress-meta">
-                    <span>
-                      {'Hype Train Lvl'} {hypeTrain.level}
-                    </span>
-                    <span>{Math.min(100, Math.round((hypeTrain.progress / hypeTrain.goal) * 100))}%</span>
-                  </div>
-                  <div className="twitch-progress-track">
-                    <div
-                      className="twitch-progress-fill"
-                      style={{
-                        width: `${Math.min(100, Math.max(4, Math.round((hypeTrain.progress / hypeTrain.goal) * 100)))}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-              {settings.showTwitchGoalsBars &&
-                twitchGoals?.map((goal) => (
-                  <div key={goal.id} className="twitch-progress-bar is-goal">
-                    <div className="twitch-progress-meta">
-                      <span>{goal.title}</span>
-                      <span>
-                        {goal.current} / {goal.target}
-                      </span>
-                    </div>
-                    <div className="twitch-progress-track">
-                      <div
-                        className="twitch-progress-fill"
-                        style={{
-                          width: `${Math.min(100, Math.max(2, Math.round((goal.current / goal.target) * 100)))}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+        {settings.showTwitch && settings.showTwitchHypeTrainBar && hypeTrain?.active && (
+          <div className="twitch-progress-stack">
+            <div className="twitch-progress-bar is-hype">
+              <div className="twitch-progress-meta">
+                <span>Hype Train Lvl {hypeTrain.level}</span>
+                <span>{Math.min(100, Math.round((hypeTrain.progress / hypeTrain.goal) * 100))}%</span>
+              </div>
+              <div className="twitch-progress-track">
+                <div
+                  className="twitch-progress-fill"
+                  style={{
+                    width: `${Math.min(100, Math.max(4, Math.round((hypeTrain.progress / hypeTrain.goal) * 100)))}%`,
+                  }}
+                />
+              </div>
             </div>
-          )}
+          </div>
+        )}
 
         <div
           ref={feedRef}

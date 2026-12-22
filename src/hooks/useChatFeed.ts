@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { StreamerbotClient } from '@streamerbot/client';
-import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchGoalState } from '../types';
+import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats } from '../types';
 import { playNotificationSound } from '../utils/sound';
 import { speakWithSpeakerbot, disconnectSpeakerbot } from '../utils/speakerbot';
 
@@ -109,7 +109,6 @@ export function useChatFeed(settings: ChatSettings) {
     tiktokLikes: 0,
   });
   const [hypeTrain, setHypeTrain] = useState<HypeTrainState | null>(null);
-  const [twitchGoals, setTwitchGoals] = useState<TwitchGoalState[]>([]);
 
   const demoIndex = useRef(0);
   const settingsRef = useRef(settings);
@@ -542,19 +541,8 @@ export function useChatFeed(settings: ChatSettings) {
 
       (client as any).on('Twitch.GoalBegin', (payload: any) => {
         const cur = settingsRef.current;
-        const d = payload?.data;
-        const id = String(d?.id || d?.type || 'goal');
-        const title = String(d?.description || d?.type || 'Goal');
-        setTwitchGoals((prev) => [
-          ...prev.filter((g) => g.id !== id).slice(-4),
-          {
-            id,
-            title,
-            current: Number(d?.currentAmount ?? d?.current ?? 0) || 0,
-            target: Math.max(1, Number(d?.targetAmount ?? d?.target ?? 100) || 100),
-          },
-        ]);
         if (!cur.showTwitchGoals) return;
+        const d = payload?.data;
         pushItem({
           kind: 'event',
           platform: 'twitch',
@@ -564,30 +552,10 @@ export function useChatFeed(settings: ChatSettings) {
         });
       });
 
-      (client as any).on('Twitch.GoalProgress', (payload: any) => {
-        const d = payload?.data;
-        const id = String(d?.id || d?.type || 'goal');
-        const title = String(d?.description || d?.type || 'Goal');
-        setTwitchGoals((prev) => {
-          const exists = prev.some((g) => g.id === id);
-          const nextGoal: TwitchGoalState = {
-            id,
-            title,
-            current: Number(d?.currentAmount ?? d?.current ?? 0) || 0,
-            target: Math.max(1, Number(d?.targetAmount ?? d?.target ?? 100) || 100),
-          };
-          return exists
-            ? prev.map((g) => (g.id === id ? nextGoal : g))
-            : [...prev.slice(-4), nextGoal];
-        });
-      });
-
       (client as any).on('Twitch.GoalEnd', (payload: any) => {
         const cur = settingsRef.current;
-        const d = payload?.data;
-        const id = String(d?.id || d?.type || 'goal');
-        setTwitchGoals((prev) => prev.filter((g) => g.id !== id));
         if (!cur.showTwitchGoals) return;
+        const d = payload?.data;
         pushItem({
           kind: 'event',
           platform: 'twitch',
@@ -1197,7 +1165,6 @@ export function useChatFeed(settings: ChatSettings) {
     tikfinityConnected,
     stats,
     hypeTrain,
-    twitchGoals,
     pushItem: pushForcedItem,
     sendChatMessage,
     removeItem,

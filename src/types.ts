@@ -274,10 +274,3 @@ export interface HypeTrainState {
   progress: number;
   goal: number;
 }
-
-export interface TwitchGoalState {
-  id: string;
-  title: string;
-  current: number;
-  target: number;
-}
