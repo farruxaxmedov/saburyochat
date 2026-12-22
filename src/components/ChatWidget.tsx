@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
 import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchGoalState } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
@@ -85,6 +85,16 @@ const BADGE_SVG_MAP: Record<string, string> = {
   BOT: './images/badges/badge-bot.svg',
 };
 
+function setBoundedCache<T>(cache: Map<string, T>, key: string, value: T, limit = 200): void {
+  if (cache.has(key)) {
+    cache.delete(key);
+  } else if (cache.size >= limit) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, value);
+}
+
 const sevenTvPaintCache = new Map<string, string | null>();
 const sevenTvPaintInflight = new Map<string, Promise<string | null>>();
 
@@ -118,20 +128,17 @@ function fetchSevenTvPaint(userId: string): Promise<string | null> {
   }
   const existing = sevenTvPaintInflight.get(key);
   if (existing) return existing;
+
   const req = fetch(`https://7tv.io/v3/users/twitch/${encodeURIComponent(key)}`)
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
       const paint = data?.style?.paint || null;
       const css = paint ? buildSevenTvGradient(paint) : null;
-      if (sevenTvPaintCache.size >= 200) {
-        const oldest = sevenTvPaintCache.keys().next().value;
-        if (oldest !== undefined) sevenTvPaintCache.delete(oldest);
-      }
-      sevenTvPaintCache.set(key, css);
+      setBoundedCache(sevenTvPaintCache, key, css);
       return css;
     })
     .catch(() => {
-      sevenTvPaintCache.set(key, null);
+      setBoundedCache(sevenTvPaintCache, key, null);
       return null;
     })
     .finally(() => {
@@ -157,11 +164,11 @@ function fetchTwitchAvatar(username: string): Promise<string | null> {
     .then((text) => {
       const url = text.trim();
       const valid = url.startsWith('http://') || url.startsWith('https://') ? url : null;
-      twitchAvatarCache.set(login, valid);
+      setBoundedCache(twitchAvatarCache, login, valid);
       return valid;
     })
     .catch(() => {
-      twitchAvatarCache.set(login, null);
+      setBoundedCache(twitchAvatarCache, login, null);
       return null;
     })
     .finally(() => {
@@ -669,7 +676,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
     const isHoveredRef = useRef(false);
     const [hasNewMessages, setHasNewMessages] = useState(false);
 
-    const handleFeedScroll = () => {
+    const handleFeedScroll = useCallback(() => {
       const el = feedRef.current;
       if (!el) return;
       const atBottom =
@@ -678,15 +685,15 @@ export const ChatWidget: React.FC<Props> = React.memo(
           : el.scrollHeight - el.scrollTop - el.clientHeight <= 150;
       isAtBottomRef.current = atBottom;
       if (atBottom) setHasNewMessages(false);
-    };
+    }, [settings.newMessagesFrom]);
 
-    const scrollToLatest = () => {
+    const scrollToLatest = useCallback(() => {
       const el = feedRef.current;
       if (!el) return;
       isAtBottomRef.current = true;
       setHasNewMessages(false);
       el.scrollTop = settings.newMessagesFrom === 'ttb' ? 0 : el.scrollHeight;
-    };
+    }, [settings.newMessagesFrom]);
 
     const lastItemId = items.length > 0 ? items[items.length - 1].id : '';
     const firstItemId = items.length > 0 ? items[0].id : '';
@@ -719,6 +726,21 @@ export const ChatWidget: React.FC<Props> = React.memo(
       [settings.showTwitch, settings.showTikTok, settings.showYouTube, settings.showKick]
     );
 
+    const showStatsFor = useMemo(
+      () => ({
+        twitch: settings.showTwitchViewers,
+        youtube: settings.showYouTubeStatistics,
+        kick: settings.showKickViewers,
+        tiktok: settings.showTikTokStatistics,
+      }),
+      [
+        settings.showTwitchViewers,
+        settings.showYouTubeStatistics,
+        settings.showKickViewers,
+        settings.showTikTokStatistics,
+      ]
+    );
+
     const rootStyle = useMemo(
       () =>
         ({
@@ -742,12 +764,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
             visiblePlatforms={visiblePlatforms}
             combineViewers={settings.combineViewers}
             stats={stats}
-            showStatsFor={{
-              twitch: settings.showTwitchViewers,
-              youtube: settings.showYouTubeStatistics,
-              kick: settings.showKickViewers,
-              tiktok: settings.showTikTokStatistics,
-            }}
+            showStatsFor={showStatsFor}
           />
         )}
 
