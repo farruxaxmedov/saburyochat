@@ -1,3 +1,3 @@
-export function tr(lang: string, en: string, ru: string): string {
-  return lang === 'ru' ? ru : en;
+export function tr(_lang: string | undefined, en: string, _ru?: string): string {
+  return en;
 }

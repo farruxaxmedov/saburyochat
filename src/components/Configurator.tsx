@@ -222,22 +222,6 @@ export const Configurator: React.FC<Props> = ({
               'Мультистрим-виджет чата и событий для OBS'
             )}
           </p>
-          <div className="lang-quick-switch">
-            <button
-              type="button"
-              className={settings.lang === 'en' ? 'active' : ''}
-              onClick={() => set('lang', 'en')}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              className={settings.lang === 'ru' ? 'active' : ''}
-              onClick={() => set('lang', 'ru')}
-            >
-              RU
-            </button>
-          </div>
         </div>
 
         <div className="sidebar-scroll">
@@ -485,7 +469,6 @@ export const Configurator: React.FC<Props> = ({
                 </div>
                 <select value={settings.lang} onChange={(e) => set('lang', e.target.value)}>
                   <option value="en">English</option>
-                  <option value="ru">Русский</option>
                   <option value="de">Deutsch</option>
                   <option value="es-ES">Español</option>
                   <option value="fr-FR">Français</option>
