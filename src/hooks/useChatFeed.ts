@@ -3,7 +3,6 @@ import { StreamerbotClient } from '@streamerbot/client';
 import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchGoalState } from '../types';
 import { playNotificationSound } from '../utils/sound';
 import { speakWithSpeakerbot, disconnectSpeakerbot } from '../utils/speakerbot';
-import { tr } from '../utils/i18n';
 
 const MAX_ITEMS = 50;
 const DEDUP_WINDOW_MS = 5000;
@@ -353,7 +352,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user_name || d?.user?.displayName || d?.user?.name || d?.userName || d?.username || d?.displayName || 'Follower',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'followed the channel', 'подписался(ась) на канал'),
+          eventTitle: 'followed the channel',
           text: '',
         });
       });
@@ -367,7 +366,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user?.displayName || d?.user?.name || d?.user_name || d?.displayName || 'Subscriber',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'subscribed', 'оформил(а) подписку'),
+          eventTitle: 'subscribed',
           text: d?.message?.message || '',
         });
       });
@@ -382,7 +381,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user?.displayName || d?.user?.name || d?.user_name || d?.displayName || 'Subscriber',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `resubscribed (${months} mo)`, `продлил(а) подписку (${months} мес.)`),
+          eventTitle: `resubscribed (${months} mo)`,
           text: d?.message?.message || '',
         });
       });
@@ -397,7 +396,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user?.displayName || d?.user?.name || d?.user_name || 'Gifter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `gifted a sub to ${recipient}`, `подарил(а) подписку ${recipient}`),
+          eventTitle: `gifted a sub to ${recipient}`,
           text: '',
         });
       });
@@ -416,7 +415,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user?.displayName || d?.user?.name || d?.user_name || 'Gifter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `gifted ${count} subs`, `подарил(а) ${count} подписок`),
+          eventTitle: `gifted ${count} subs`,
           text: recipients,
         });
       });
@@ -430,7 +429,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user?.name || d?.displayName || 'Announcement',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'Announcement', 'Объявление'),
+          eventTitle: 'Announcement',
           text: d?.message?.message || d?.text || '',
         });
       });
@@ -443,13 +442,13 @@ export function useChatFeed(settings: ChatSettings) {
           return;
         }
         if (!isPowerUp && !cur.showTwitchRewardRedemptions) return;
-        const rewardTitle = d?.reward?.title || tr(cur.lang, 'Reward', 'награду');
+        const rewardTitle = d?.reward?.title || 'Reward';
         pushItem({
           kind: 'event',
           platform: 'twitch',
           username: d?.user_name || d?.user?.name || 'Viewer',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `redeemed ${rewardTitle}`, `активировал(а) ${rewardTitle}`),
+          eventTitle: `redeemed ${rewardTitle}`,
           text: d?.user_input || '',
         });
       });
@@ -464,7 +463,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.user?.name || d?.message?.displayName || 'Cheerer',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `cheered with ${bits} bits`, `отправил(а) ${bits} bits`),
+          eventTitle: `cheered with ${bits} bits`,
           text: d?.message?.message || '',
         });
       });
@@ -479,7 +478,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'twitch',
           username: d?.from_broadcaster_user_name || d?.user?.name || 'Raider',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `raided with ${viewers} viewers`, `рейд с ${viewers} зрителями`),
+          eventTitle: `raided with ${viewers} viewers`,
           text: '',
         });
       });
@@ -493,7 +492,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: 'twitch',
           username: d?.user?.name || d?.displayName || 'Viewer',
-          eventTitle: tr(cur.lang, `watch streak: ${streak} streams`, `серия просмотров: ${streak}`),
+          eventTitle: `watch streak: ${streak} streams`,
           text: d?.message || '',
         });
       });
@@ -512,7 +511,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: 'twitch',
           username: 'Twitch',
-          eventTitle: tr(cur.lang, 'Hype Train started!', 'Начался хайповоз (Hype Train)!'),
+          eventTitle: 'Hype Train started!',
           text: '',
         });
       });
@@ -536,7 +535,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: 'twitch',
           username: 'Twitch',
-          eventTitle: tr(cur.lang, `Hype Train ended (lvl ${level})`, `Хайповоз завершён (ур. ${level})`),
+          eventTitle: `Hype Train ended (lvl ${level})`,
           text: '',
         });
       });
@@ -560,7 +559,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: 'twitch',
           username: 'Twitch',
-          eventTitle: tr(cur.lang, `Goal started: ${d?.description || d?.type || ''}`, `Новая цель: ${d?.description || d?.type || ''}`),
+          eventTitle: `Goal started: ${d?.description || d?.type || ''}`,
           text: '',
         });
       });
@@ -593,7 +592,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: 'twitch',
           username: 'Twitch',
-          eventTitle: tr(cur.lang, `Goal ended: ${d?.description || d?.type || ''}`, `Цель завершена: ${d?.description || d?.type || ''}`),
+          eventTitle: `Goal ended: ${d?.description || d?.type || ''}`,
           text: '',
         });
       });
@@ -609,7 +608,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'youtube',
           username: d?.user?.name || 'Supporter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `superchatted ${amt}`, `суперчат ${amt}`).trim(),
+          eventTitle: `superchatted ${amt}`.trim(),
           text: d?.message || '',
         });
       });
@@ -623,7 +622,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'youtube',
           username: d?.user?.name || 'Member',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'became a member', 'стал(а) спонсором'),
+          eventTitle: 'became a member',
           text: '',
         });
       });
@@ -639,7 +638,7 @@ export function useChatFeed(settings: ChatSettings) {
           username: d?.user?.name || 'Supporter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
           stickerUrl: d?.sticker?.imageUrl || d?.imageUrl || undefined,
-          eventTitle: tr(cur.lang, `sent a Super Sticker ${amt}`, `отправил(а) суперстикер ${amt}`).trim(),
+          eventTitle: `sent a Super Sticker ${amt}`.trim(),
           text: '',
         });
       });
@@ -658,7 +657,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'youtube',
           username: d?.user?.name || 'Member',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `gifted ${count} memberships`, `подарил(а) ${count} спонсорств`),
+          eventTitle: `gifted ${count} memberships`,
           text: recipients,
         });
       });
@@ -673,7 +672,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'youtube',
           username: d?.user?.name || 'Supporter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `sent ${count} jewels`, `отправил(а) ${count} jewels`),
+          eventTitle: `sent ${count} jewels`,
           text: d?.message || '',
         });
       });
@@ -687,7 +686,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'youtube',
           username: d?.user?.name || d?.user?.displayName || d?.userName || d?.username || d?.displayName || d?.name || 'Subscriber',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'subscribed on YouTube', 'подписался(ась) на YouTube'),
+          eventTitle: 'subscribed on YouTube',
           text: '',
         });
       });
@@ -702,7 +701,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'kick',
           username: d?.user?.name || d?.user?.displayName || d?.userName || d?.username || d?.displayName || d?.name || 'Follower',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'followed on Kick', 'подписался(ась) на Kick'),
+          eventTitle: 'followed on Kick',
           text: '',
         });
       });
@@ -716,7 +715,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'kick',
           username: d?.user?.name || 'Subscriber',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, 'subscribed on Kick', 'оформил(а) подписку на Kick'),
+          eventTitle: 'subscribed on Kick',
           text: '',
         });
       });
@@ -737,7 +736,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'kick',
           username: d?.gifter_username || d?.user?.name || 'Gifter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `gifted ${count} Kick subs`, `подарил(а) ${count} подписок на Kick`),
+          eventTitle: `gifted ${count} Kick subs`,
           text: recipients,
         });
       });
@@ -752,7 +751,7 @@ export function useChatFeed(settings: ChatSettings) {
           platform: 'kick',
           username: d?.user?.name || d?.sender?.username || 'Supporter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `sent ${amount} Kicks`, `отправил(а) ${amount} Kicks`),
+          eventTitle: `sent ${amount} Kicks`,
           text: d?.message || '',
         });
       });
@@ -761,13 +760,13 @@ export function useChatFeed(settings: ChatSettings) {
         const cur = settingsRef.current;
         if (!cur.showKickRewardRedemptions) return;
         const d = payload?.data;
-        const title = d?.reward_title || tr(cur.lang, 'Reward', 'награду');
+        const title = d?.reward_title || 'Reward';
         pushItem({
           kind: 'event',
           platform: 'kick',
           username: d?.username || d?.user?.name || 'Viewer',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: tr(cur.lang, `redeemed ${title}`, `активировал(а) ${title}`),
+          eventTitle: `redeemed ${title}`,
           text: d?.user_input || '',
         });
       });
@@ -871,7 +870,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.provider || d?.platform, current),
           username,
-          eventTitle: tr(current.lang, `tipped ${amount} ${currency}`, `донат ${amount} ${currency}`).trim(),
+          eventTitle: `tipped ${amount} ${currency}`.trim(),
           text: message,
         });
       });
@@ -893,7 +892,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.provider || d?.platform, current),
           username,
-          eventTitle: tr(current.lang, `donated ${amount}`, `донат ${amount}`).trim(),
+          eventTitle: `donated ${amount}`.trim(),
           text: message,
         });
       });
@@ -907,7 +906,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.platform, cur),
           username,
-          eventTitle: tr(cur.lang, 'supported on Patreon', 'поддержал(а) на Patreon'),
+          eventTitle: 'supported on Patreon',
           text: d?.message || '',
         });
       });
@@ -920,7 +919,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.platform, cur),
           username: d?.username || 'Supporter',
-          eventTitle: tr(cur.lang, `donated ${amount} (TipeeeStream)`, `донат ${amount} (TipeeeStream)`).trim(),
+          eventTitle: `donated ${amount} (TipeeeStream)`.trim(),
           text: d?.message || '',
         });
       });
@@ -933,7 +932,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.platform, cur),
           username: d?.from || 'Supporter',
-          eventTitle: tr(cur.lang, `bought a Ko-Fi (${amount})`, `поддержал(а) на Ko-Fi (${amount})`).trim(),
+          eventTitle: `bought a Ko-Fi (${amount})`.trim(),
           text: d?.message || '',
         });
       });
@@ -946,7 +945,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.platform, cur),
           username: d?.username || 'Supporter',
-          eventTitle: tr(cur.lang, `donated ${amount} (Fourthwall)`, `донат ${amount} (Fourthwall)`).trim(),
+          eventTitle: `donated ${amount} (Fourthwall)`.trim(),
           text: d?.message || '',
         });
       });
@@ -1025,7 +1024,7 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#25f4ee',
-              eventTitle: tr(cur.lang, 'joined the stream', 'зашёл(а) на стрим'),
+              eventTitle: 'joined the stream',
               text: '',
             });
           } else if (parsed.event === 'gift' && parsed.data) {
@@ -1035,7 +1034,7 @@ export function useChatFeed(settings: ChatSettings) {
             if (parsed.data.giftType === 1 && parsed.data.repeatEnd === false) return;
             const username = parsed.data.nickname || parsed.data.uniqueId || 'TikTokUser';
             const repeat = parsed.data.repeatCount || 1;
-            const gift = parsed.data.giftName || tr(cur.lang, 'Gift', 'подарок');
+            const gift = parsed.data.giftName || 'Gift';
             const giftKey = parsed.data.msgId || parsed.data.groupId
               ? `tt:gift:id:${parsed.data.msgId || parsed.data.groupId}`
               : `tt:gift:${String(parsed.data.uniqueId || username).toLowerCase()}:${gift}:${repeat}`;
@@ -1046,8 +1045,8 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: tr(cur.lang, 'TikTok Gift', 'Подарок TikTok'),
-              text: tr(cur.lang, `sent ${repeat}x ${gift} \uD83C\uDF81`, `отправил(а) ${repeat}x ${gift} \uD83C\uDF81`),
+              eventTitle: 'TikTok Gift',
+              text: `sent ${repeat}x ${gift} \uD83C\uDF81`,
             });
           } else if (parsed.event === 'roomUser' && typeof parsed.data?.viewerCount === 'number') {
             setStats((prev) => ({ ...prev, tiktok: parsed.data.viewerCount }));
@@ -1072,7 +1071,7 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: tr(cur.lang, `liked the stream (${count}x) ❤️`, `поставил(а) лайк (${count}x) ❤️`),
+              eventTitle: `liked the stream (${count}x) ❤️`,
               text: '',
             });
           } else if (parsed.event === 'share' && parsed.data) {
@@ -1086,7 +1085,7 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: tr(cur.lang, 'shared the stream', 'поделился(ась) стримом'),
+              eventTitle: 'shared the stream',
               text: '',
             });
           } else if (parsed.event === 'follow' && parsed.data) {
@@ -1100,7 +1099,7 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: tr(cur.lang, 'followed on TikTok', 'подписался(ась) на TikTok'),
+              eventTitle: 'followed on TikTok',
               text: '',
             });
           } else if (parsed.event === 'social' && parsed.data) {
@@ -1119,8 +1118,8 @@ export function useChatFeed(settings: ChatSettings) {
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
               eventTitle: isShare
-                ? tr(cur.lang, 'shared the stream', 'поделился(ась) стримом')
-                : tr(cur.lang, 'followed on TikTok', 'подписался(ась) на TikTok'),
+                ? 'shared the stream'
+                : 'followed on TikTok',
               text: '',
             });
           } else if (parsed.event === 'subscribe' && parsed.data) {
@@ -1134,7 +1133,7 @@ export function useChatFeed(settings: ChatSettings) {
               username,
               avatar: parsed.data.profilePictureUrl || parsed.data.avatarUrl || undefined,
               color: '#ff2c55',
-              eventTitle: tr(cur.lang, 'subscribed on TikTok', 'оформил(а) подписку на TikTok'),
+              eventTitle: 'subscribed on TikTok',
               text: '',
             });
           }

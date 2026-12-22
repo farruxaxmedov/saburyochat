@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
 import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchGoalState } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
-import { tr } from '../utils/i18n';
 
 interface Props {
   settings: ChatSettings;
@@ -583,7 +582,7 @@ const ChatItemRow: React.FC<{
                   {fanTag && <span className="fan-club-tag">{fanTag}</span>}
 
                   {item.isFirstMessage && (
-                    <span className="first-msg-badge" title={tr(lang, 'First message', 'Первое сообщение')}>
+                    <span className="first-msg-badge" title={'First message'}>
                       1st
                     </span>
                   )}
@@ -622,7 +621,7 @@ const ChatItemRow: React.FC<{
               <button
                 type="button"
                 className="mod-btn"
-                title={tr(lang, 'Delete message', 'Удалить сообщение')}
+                title={'Delete message'}
                 onClick={() => onDeleteItem(item.id)}
               >
                 <Trash2 size={12} />
@@ -652,11 +651,11 @@ const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => v
         <input
           type="text"
           className="chat-input-field"
-          placeholder={tr(lang, 'Send a message...', 'Написать сообщение...')}
+          placeholder={'Send a message...'}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button type="submit" className="chat-send-btn" title={tr(lang, 'Send', 'Отправить')}>
+        <button type="submit" className="chat-send-btn" title={'Send'}>
           <Send size={14} />
         </button>
       </form>
@@ -760,7 +759,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 <div className="twitch-progress-bar is-hype">
                   <div className="twitch-progress-meta">
                     <span>
-                      {tr(settings.lang, 'Hype Train Lvl', 'Хайповоз Ур.')} {hypeTrain.level}
+                      {'Hype Train Lvl'} {hypeTrain.level}
                     </span>
                     <span>{Math.min(100, Math.round((hypeTrain.progress / hypeTrain.goal) * 100))}%</span>
                   </div>
@@ -860,8 +859,8 @@ export const ChatWidget: React.FC<Props> = React.memo(
             onClick={scrollToLatest}
           >
             {settings.newMessagesFrom === 'ttb'
-              ? tr(settings.lang, '↑ New messages', '↑ Новые сообщения')
-              : tr(settings.lang, '↓ New messages', '↓ Новые сообщения')}
+              ? '↑ New messages'
+              : '↓ New messages'}
           </button>
         )}
 
@@ -869,7 +868,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
 
         {isPreview && settings.demoMode && (
           <div className="demo-badge">
-            <span className="pulse-dot" /> {tr(settings.lang, 'Demo Mode: Active', 'Демо-режим: активен')}
+            <span className="pulse-dot" /> {'Demo Mode: Active'}
           </div>
         )}
       </div>
