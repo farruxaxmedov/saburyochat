@@ -29,21 +29,14 @@ const WidgetOnlyView: React.FC<{
   stats: ReturnType<typeof useChatFeed>['stats'];
   sbConnected: boolean;
   tikfinityConnected: boolean;
-  pushItem: ReturnType<typeof useChatFeed>['pushItem'];
+  sendChatMessage: ReturnType<typeof useChatFeed>['sendChatMessage'];
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
-}> = React.memo(({ settings, items, stats, sbConnected, tikfinityConnected, pushItem, removeItem }) => {
+}> = React.memo(({ settings, items, stats, sbConnected, tikfinityConnected, sendChatMessage, removeItem }) => {
   const handleSendMessage = useCallback(
     (text: string) => {
-      pushItem({
-        kind: 'message',
-        platform: resolveSendPlatform(settings),
-        username: 'SaburYO',
-        color: '#e2b949',
-        badges: ['BROADCASTER'],
-        text,
-      });
+      sendChatMessage(text, resolveSendPlatform(settings));
     },
-    [pushItem, settings]
+    [sendChatMessage, settings]
   );
 
   return (
@@ -120,7 +113,7 @@ export const App: React.FC = () => {
         stats={feed.stats}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
-        pushItem={feed.pushItem}
+        sendChatMessage={feed.sendChatMessage}
         removeItem={feed.removeItem}
       />
     );

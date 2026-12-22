@@ -252,18 +252,44 @@ function renderMessageText(text: string, platform: Platform): React.ReactNode {
   });
 }
 
+function extractEmbedImageUrl(
+  text: string,
+  allowed: boolean,
+  filterEnabled: boolean,
+  filterDomains: string
+): string | null {
+  if (!allowed || !text) return null;
+  const match = text.match(/https?:\/\/[^\s]+\.(?:png|jpe?g|gif|webp)(?:\?[^\s]*)?/i);
+  if (!match) return null;
+  const urlStr = match[0];
+  if (!filterEnabled) return urlStr;
+  const domains = filterDomains
+    .split(',')
+    .map((d) => d.trim().toLowerCase())
+    .filter(Boolean);
+  if (domains.length === 0) return urlStr;
+  try {
+    const host = new URL(urlStr).hostname.toLowerCase();
+    return domains.some((d) => host === d || host.endsWith(`.${d}`)) ? urlStr : null;
+  } catch {
+    return null;
+  }
+}
+
 const StatsBar: React.FC<{
   visiblePlatforms: Platform[];
   combineViewers: boolean;
   stats: PlatformStats;
-}> = React.memo(({ visiblePlatforms, combineViewers, stats }) => {
-  if (visiblePlatforms.length === 0) return null;
+  showStatsFor: Record<Platform, boolean>;
+}> = React.memo(({ visiblePlatforms, combineViewers, stats, showStatsFor }) => {
+  const statPlatforms = visiblePlatforms.filter((p) => showStatsFor[p]);
+  if (statPlatforms.length === 0) return null;
 
   return (
     <div className="stats-bar">
       {combineViewers ? (
         <>
-          {visiblePlatforms.map((p) => (
+          {statPlatforms.map((p) => (
             <div
               key={p}
               className="stat-pill stat-pill-compact"
@@ -283,11 +309,11 @@ const StatsBar: React.FC<{
           ))}
           <div className="stat-pill stat-pill-combined">
             <User size={12} fill="currentColor" />
-            <strong>{visiblePlatforms.reduce((sum, p) => sum + safeCount(stats?.[p]), 0)}</strong>
+            <strong>{statPlatforms.reduce((sum, p) => sum + safeCount(stats?.[p]), 0)}</strong>
           </div>
         </>
       ) : (
-        visiblePlatforms.map((p) => (
+        statPlatforms.map((p) => (
           <div
             key={p}
             className="stat-pill"
@@ -334,6 +360,12 @@ const ChatItemRow: React.FC<{
   ampm: boolean;
   showPlatformIcons: boolean;
   showBadges: boolean;
+  showTwitchPronouns: boolean;
+  showYouTubeSuperStickerGif: boolean;
+  embedImagesAllowed: boolean;
+  imageEmbeddingFilter: boolean;
+  imageEmbeddingFilterDomains: string;
+  tiktokFanClubTag: string;
   chatModeration: boolean;
   highlightMessages: boolean;
   lang: string;
@@ -349,6 +381,12 @@ const ChatItemRow: React.FC<{
     ampm,
     showPlatformIcons,
     showBadges,
+    showTwitchPronouns,
+    showYouTubeSuperStickerGif,
+    embedImagesAllowed,
+    imageEmbeddingFilter,
+    imageEmbeddingFilterDomains,
+    tiktokFanClubTag,
     chatModeration,
     highlightMessages,
     lang,
@@ -357,6 +395,23 @@ const ChatItemRow: React.FC<{
     const meta = PLATFORM_META[item.platform];
     const isHighlighted =
       highlightMessages && item.kind === 'message' && /\bsaburyo\b/i.test(item.text);
+    const embedImg =
+      item.kind === 'message'
+        ? item.imageUrl ||
+          extractEmbedImageUrl(
+            item.text,
+            embedImagesAllowed,
+            imageEmbeddingFilter,
+            imageEmbeddingFilterDomains
+          )
+        : null;
+    const fanTag =
+      item.platform === 'tiktok' &&
+      item.fanClubTag &&
+      (!tiktokFanClubTag.trim() ||
+        item.fanClubTag.toLowerCase() === tiktokFanClubTag.trim().toLowerCase())
+        ? item.fanClubTag
+        : null;
 
     return (
       <div
@@ -375,21 +430,42 @@ const ChatItemRow: React.FC<{
         }
       >
         {item.kind === 'event' ? (
-          <div className="event-card-body">
-            <div className="event-header-line">
-              {showPlatformIcons && (
-                <PlatformLogoImg
-                  src={meta.logo}
-                  label={meta.label}
-                  short={meta.short}
-                  color={meta.color}
-                  className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+          <div className="event-row">
+            {showAvatars && (
+              <div className="event-avatar-col">
+                <AvatarImg
+                  platform={item.platform}
+                  src={item.avatar}
+                  username={item.username}
+                  fallbackColor={item.color || meta.color}
+                />
+              </div>
+            )}
+            <div className="event-card-body">
+              <div className="event-header-line">
+                {showPlatformIcons && (
+                  <PlatformLogoImg
+                    src={meta.logo}
+                    label={meta.label}
+                    short={meta.short}
+                    color={meta.color}
+                    className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+                  />
+                )}
+                <strong className="event-user">{item.username}</strong>
+                {item.eventTitle && <span className="event-title-text">{item.eventTitle}</span>}
+              </div>
+              {item.text && <div className="event-message-text">{item.text}</div>}
+              {showYouTubeSuperStickerGif && item.stickerUrl && (
+                <img
+                  src={item.stickerUrl}
+                  alt={item.eventTitle || 'Super Sticker'}
+                  className="chat-sticker-img"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
                 />
               )}
-              <strong className="event-user">{item.username}</strong>
-              {item.eventTitle && <span className="event-title-text">{item.eventTitle}</span>}
             </div>
-            {item.text && <div className="event-message-text">{item.text}</div>}
           </div>
         ) : (
           <div className="chat-row">
@@ -428,13 +504,35 @@ const ChatItemRow: React.FC<{
                       <BadgeImg key={`${b}-${bIdx}`} badge={b} />
                     ))}
 
+                  {fanTag && <span className="fan-club-tag">{fanTag}</span>}
+
+                  {item.isFirstMessage && (
+                    <span className="first-msg-badge" title={tr(lang, 'First message', 'Первое сообщение')}>
+                      1st
+                    </span>
+                  )}
+
                   <span className="chat-user" style={{ color: item.color || meta.color }}>
                     {item.username}
                   </span>
+
+                  {showTwitchPronouns && item.pronouns && (
+                    <span className="pronouns-tag">{item.pronouns}</span>
+                  )}
                 </div>
               )}
 
               <div className="chat-text">{renderMessageText(item.text, item.platform)}</div>
+              {embedImg && (
+                <img
+                  src={embedImg}
+                  alt=""
+                  className="chat-embed-img"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                />
+              )}
             </div>
 
             {chatModeration && onDeleteItem && (
@@ -562,6 +660,12 @@ export const ChatWidget: React.FC<Props> = React.memo(
             visiblePlatforms={visiblePlatforms}
             combineViewers={settings.combineViewers}
             stats={stats}
+            showStatsFor={{
+              twitch: settings.showTwitchViewers,
+              youtube: settings.showYouTubeStatistics,
+              kick: settings.showKickViewers,
+              tiktok: settings.showTikTokStatistics,
+            }}
           />
         )}
 
@@ -585,6 +689,14 @@ export const ChatWidget: React.FC<Props> = React.memo(
               prev.kind === 'message' &&
               prev.platform === item.platform &&
               prev.username.toLowerCase() === item.username.toLowerCase();
+            const embedImagesAllowed =
+              item.platform === 'twitch'
+                ? settings.showTwitchEmbedImages
+                : item.platform === 'youtube'
+                ? settings.showYouTubeEmbedImages
+                : item.platform === 'kick'
+                ? settings.showKickEmbedImages
+                : false;
 
             return (
               <ChatItemRow
@@ -598,6 +710,12 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 ampm={settings.ampm}
                 showPlatformIcons={settings.showPlatformIcons}
                 showBadges={settings.showBadges}
+                showTwitchPronouns={settings.showTwitchPronouns}
+                showYouTubeSuperStickerGif={settings.showYouTubeSuperStickerGif}
+                embedImagesAllowed={embedImagesAllowed}
+                imageEmbeddingFilter={settings.imageEmbeddingFilter}
+                imageEmbeddingFilterDomains={settings.imageEmbeddingFilterDomains}
+                tiktokFanClubTag={settings.tiktokFanClubTag}
                 chatModeration={settings.chatModeration}
                 highlightMessages={settings.highlightMessages}
                 lang={settings.lang}

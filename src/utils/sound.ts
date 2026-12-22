@@ -5,6 +5,7 @@ const MAX_AUDIO_CACHE = 24;
 
 let lastChatPlayedAt = 0;
 let lastEventPlayedAt = 0;
+let chatMessageCount = 0;
 
 const audioCache = new Map<string, HTMLAudioElement>();
 
@@ -37,6 +38,13 @@ export function playNotificationSound(settings: ChatSettings, isEvent: boolean):
   if (!settings.playSound) return;
   if (isEvent && !settings.playSoundOnEvents) return;
   if (!isEvent && !settings.playSoundOnChat) return;
+
+  if (!isEvent) {
+    const batch = Math.max(1, Math.round(settings.playMsgBatch || 1));
+    chatMessageCount += 1;
+    if (chatMessageCount < batch) return;
+    chatMessageCount = 0;
+  }
 
   const now = Date.now();
   const silenceMs = Math.max(0, settings.playMsgSilence) * 1000;

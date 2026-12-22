@@ -274,8 +274,10 @@ export function useChatFeed(settings: ChatSettings) {
       sbClientRef.current = client;
 
       client.on('Twitch.ChatMessage', (payload: any) => {
-        if (!settingsRef.current.showTwitchMessages) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchMessages) return;
         const d = payload?.data;
+        if (d?.isSharedChat && !cur.showTwitchSharedChat) return;
         const msg = d?.message && typeof d.message === 'object' ? d.message : d;
         if (!msg) return;
         const text =
@@ -295,9 +297,13 @@ export function useChatFeed(settings: ChatSettings) {
             d?.user?.name ||
             d?.user?.login ||
             'TwitchUser',
+          userId: String(msg.userId || d?.user?.id || '').trim() || undefined,
+          messageId: String(msg.msgId || msg.id || d?.msgId || '').trim() || undefined,
           avatar: d?.user?.profileImageUrl || msg.avatar || undefined,
           color: msg.color || d?.user?.color || '#a970ff',
           badges: extractTwitchBadges(msg, d),
+          isFirstMessage: Boolean(msg.firstMessage || d?.firstMessage),
+          pronouns: typeof d?.user?.pronouns === 'string' ? d.user.pronouns : undefined,
           text,
         });
       });
@@ -310,6 +316,8 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'message',
           platform: 'youtube',
           username: d.user?.name || d.author?.name || 'YouTubeUser',
+          userId: String(d.user?.id || d.author?.id || '').trim() || undefined,
+          messageId: String(d.eventId || d.id || '').trim() || undefined,
           avatar: d.user?.profileImageUrl || d.author?.profileImageUrl || undefined,
           color: '#ff4e45',
           badges: d.user?.isSponsor ? ['MEMBER'] : [],
@@ -325,6 +333,8 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'message',
           platform: 'kick',
           username: d.user?.name || d.sender?.username || 'KickUser',
+          userId: String(d.user?.id || d.sender?.id || '').trim() || undefined,
+          messageId: String(d.messageId || d.id || '').trim() || undefined,
           avatar: d.user?.profileImageUrl || d.sender?.profile_pic || d.user?.profilePic || undefined,
           color: '#53fc18',
           text: d.text || d.message || d.content || '',
@@ -395,62 +405,79 @@ export function useChatFeed(settings: ChatSettings) {
         if (!cur.showTwitchMassGiftedSubs) return;
         const d = payload?.data;
         const count = d?.total || d?.gifts || 1;
+        const recipients =
+          cur.showTwitchGiftedSubsUserTrain && Array.isArray(d?.recipients)
+            ? d.recipients.map((r: any) => r?.displayName || r?.name || r).filter(Boolean).join(', ')
+            : '';
         pushItem({
           kind: 'event',
           platform: 'twitch',
           username: d?.user?.displayName || d?.user?.name || d?.user_name || 'Gifter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
           eventTitle: tr(cur.lang, `gifted ${count} subs`, `подарил(а) ${count} подписок`),
-          text: '',
+          text: recipients,
         });
       });
 
       client.on('Twitch.Announcement', (payload: any) => {
-        if (!settingsRef.current.showTwitchAnnouncements) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchAnnouncements) return;
         const d = payload?.data;
         pushItem({
           kind: 'event',
           platform: 'twitch',
           username: d?.user?.name || d?.displayName || 'Announcement',
-          eventTitle: 'Announcement',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'Announcement', 'Объявление'),
           text: d?.message?.message || d?.text || '',
         });
       });
 
       client.on('Twitch.RewardRedemption', (payload: any) => {
-        if (!settingsRef.current.showTwitchRewardRedemptions) return;
+        const cur = settingsRef.current;
         const d = payload?.data;
+        const isPowerUp = Boolean(d?.reward?.isPowerUp || d?.isPowerUp);
+        if (isPowerUp && (!cur.showTwitchPowerUpRedemptions || !cur.enableTwitchPowerUpNotifications)) {
+          return;
+        }
+        if (!isPowerUp && !cur.showTwitchRewardRedemptions) return;
+        const rewardTitle = d?.reward?.title || tr(cur.lang, 'Reward', 'награду');
         pushItem({
           kind: 'event',
           platform: 'twitch',
           username: d?.user_name || d?.user?.name || 'Viewer',
-          eventTitle: `redeemed ${d?.reward?.title || 'Reward'}`,
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `redeemed ${rewardTitle}`, `активировал(а) ${rewardTitle}`),
           text: d?.user_input || '',
         });
       });
 
       client.on('Twitch.Cheer', (payload: any) => {
-        if (!settingsRef.current.showTwitchBits) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchBits) return;
         const d = payload?.data;
         const bits = d?.bits || d?.message?.bits || 0;
         pushItem({
           kind: 'event',
           platform: 'twitch',
           username: d?.user?.name || d?.message?.displayName || 'Cheerer',
-          eventTitle: `cheered with ${bits} bits`,
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `cheered with ${bits} bits`, `отправил(а) ${bits} bits`),
           text: d?.message?.message || '',
         });
       });
 
       client.on('Twitch.Raid', (payload: any) => {
-        if (!settingsRef.current.showTwitchRaids) return;
+        const cur = settingsRef.current;
+        if (!cur.showTwitchRaids) return;
         const d = payload?.data;
         const viewers = d?.viewers || 0;
         pushItem({
           kind: 'event',
           platform: 'twitch',
           username: d?.from_broadcaster_user_name || d?.user?.name || 'Raider',
-          eventTitle: tr(settingsRef.current.lang, `raided with ${viewers} viewers`, `рейд с ${viewers} зрителями`),
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `raided with ${viewers} viewers`, `рейд с ${viewers} зрителями`),
           text: '',
         });
       });
@@ -522,51 +549,81 @@ export function useChatFeed(settings: ChatSettings) {
 
       // YouTube Events
       client.on('YouTube.SuperChat', (payload: any) => {
-        if (!settingsRef.current.showYouTubeSuperChats) return;
+        const cur = settingsRef.current;
+        if (!cur.showYouTubeSuperChats) return;
         const d = payload?.data;
+        const amt = d?.amount || '';
         pushItem({
           kind: 'event',
           platform: 'youtube',
           username: d?.user?.name || 'Supporter',
-          eventTitle: `superchatted ${d?.amount || ''}`.trim(),
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `superchatted ${amt}`, `суперчат ${amt}`).trim(),
           text: d?.message || '',
         });
       });
 
       client.on('YouTube.NewSponsor', (payload: any) => {
-        if (!settingsRef.current.showYouTubeMemberships) return;
+        const cur = settingsRef.current;
+        if (!cur.showYouTubeMemberships) return;
         const d = payload?.data;
         pushItem({
           kind: 'event',
           platform: 'youtube',
           username: d?.user?.name || 'Member',
-          eventTitle: 'became a member',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'became a member', 'стал(а) спонсором'),
           text: '',
         });
       });
 
       client.on('YouTube.SuperSticker', (payload: any) => {
-        if (!settingsRef.current.showYouTubeSuperStickers) return;
+        const cur = settingsRef.current;
+        if (!cur.showYouTubeSuperStickers) return;
         const d = payload?.data;
+        const amt = d?.amount || '';
         pushItem({
           kind: 'event',
           platform: 'youtube',
           username: d?.user?.name || 'Supporter',
-          eventTitle: `sent a Super Sticker ${d?.amount || ''}`.trim(),
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          stickerUrl: d?.sticker?.imageUrl || d?.imageUrl || undefined,
+          eventTitle: tr(cur.lang, `sent a Super Sticker ${amt}`, `отправил(а) суперстикер ${amt}`).trim(),
           text: '',
         });
       });
 
       client.on('YouTube.MembershipGift', (payload: any) => {
-        if (!settingsRef.current.showYouTubeGiftMemberships) return;
+        const cur = settingsRef.current;
+        if (!cur.showYouTubeGiftMemberships) return;
         const d = payload?.data;
         const count = d?.count || 1;
+        const recipients =
+          cur.showYouTubeMembershipsTrain && Array.isArray(d?.recipients)
+            ? d.recipients.map((r: any) => r?.name || r).filter(Boolean).join(', ')
+            : '';
         pushItem({
           kind: 'event',
           platform: 'youtube',
           username: d?.user?.name || 'Member',
-          eventTitle: `gifted ${count} memberships`,
-          text: '',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `gifted ${count} memberships`, `подарил(а) ${count} спонсорств`),
+          text: recipients,
+        });
+      });
+
+      (client as any).on('YouTube.JewelsGift', (payload: any) => {
+        const cur = settingsRef.current;
+        if (!cur.showYouTubeJewels) return;
+        const d = payload?.data;
+        const count = d?.jewels || d?.amount || 1;
+        pushItem({
+          kind: 'event',
+          platform: 'youtube',
+          username: d?.user?.name || 'Supporter',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `sent ${count} jewels`, `отправил(а) ${count} jewels`),
+          text: d?.message || '',
         });
       });
 
@@ -600,40 +657,121 @@ export function useChatFeed(settings: ChatSettings) {
       });
 
       client.on('Kick.Subscription', (payload: any) => {
-        if (!settingsRef.current.showKickSubs) return;
+        const cur = settingsRef.current;
+        if (!cur.showKickSubs) return;
         const d = payload?.data;
         pushItem({
           kind: 'event',
           platform: 'kick',
           username: d?.user?.name || 'Subscriber',
-          eventTitle: 'subscribed on Kick',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, 'subscribed on Kick', 'оформил(а) подписку на Kick'),
           text: '',
         });
       });
 
       (client as any).on('Kick.GiftedSubscriptions', (payload: any) => {
-        if (!settingsRef.current.showKickGiftedSubs) return;
+        const cur = settingsRef.current;
         const d = payload?.data;
         const count = d?.gifted_usernames?.length || d?.count || 1;
+        const isMass = count > 1;
+        if (isMass && !cur.showKickMassGiftedSubs) return;
+        if (!isMass && !cur.showKickGiftedSubs) return;
+        const recipients =
+          cur.showKickGiftedSubsUserTrain && Array.isArray(d?.gifted_usernames)
+            ? d.gifted_usernames.filter(Boolean).join(', ')
+            : '';
         pushItem({
           kind: 'event',
           platform: 'kick',
           username: d?.gifter_username || d?.user?.name || 'Gifter',
-          eventTitle: `gifted ${count} Kick subs`,
-          text: '',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `gifted ${count} Kick subs`, `подарил(а) ${count} подписок на Kick`),
+          text: recipients,
+        });
+      });
+
+      (client as any).on('Kick.KicksGifted', (payload: any) => {
+        const cur = settingsRef.current;
+        if (!cur.showKickKicks) return;
+        const d = payload?.data;
+        const amount = d?.amount || d?.kicks || 1;
+        pushItem({
+          kind: 'event',
+          platform: 'kick',
+          username: d?.user?.name || d?.sender?.username || 'Supporter',
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `sent ${amount} Kicks`, `отправил(а) ${amount} Kicks`),
+          text: d?.message || '',
         });
       });
 
       (client as any).on('Kick.RewardRedemption', (payload: any) => {
-        if (!settingsRef.current.showKickRewardRedemptions) return;
+        const cur = settingsRef.current;
+        if (!cur.showKickRewardRedemptions) return;
         const d = payload?.data;
+        const title = d?.reward_title || tr(cur.lang, 'Reward', 'награду');
         pushItem({
           kind: 'event',
           platform: 'kick',
           username: d?.username || d?.user?.name || 'Viewer',
-          eventTitle: `redeemed ${d?.reward_title || 'Reward'}`,
+          avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
+          eventTitle: tr(cur.lang, `redeemed ${title}`, `активировал(а) ${title}`),
           text: d?.user_input || '',
         });
+      });
+
+      // Real-time Moderation Sync (ChatMessageDeleted, ChatCleared, UserBanned, UserTimedOut)
+      const deleteByMessageId = (platform: Platform, msgId: unknown) => {
+        const id = String(msgId || '').trim();
+        if (!id) return;
+        setItems((prev) => prev.filter((x) => !(x.platform === platform && x.messageId === id)));
+      };
+
+      const deleteByUser = (platform: Platform, userId: unknown, username: unknown) => {
+        const uid = String(userId || '').trim();
+        const uname = String(username || '').trim().toLowerCase();
+        if (!uid && !uname) return;
+        setItems((prev) =>
+          prev.filter((x) => {
+            if (x.platform !== platform || x.kind !== 'message') return true;
+            if (uid && x.userId === uid) return false;
+            if (uname && x.username.toLowerCase() === uname) return false;
+            return true;
+          })
+        );
+      };
+
+      const clearPlatformMessages = (platform: Platform) => {
+        setItems((prev) => prev.filter((x) => !(x.platform === platform && x.kind === 'message')));
+      };
+
+      (client as any).on('Twitch.ChatMessageDeleted', (payload: any) => {
+        deleteByMessageId('twitch', payload?.data?.targetMessageId || payload?.data?.messageId);
+      });
+      (client as any).on('Twitch.ChatCleared', () => clearPlatformMessages('twitch'));
+      (client as any).on('Twitch.UserBanned', (payload: any) => {
+        const d = payload?.data;
+        deleteByUser('twitch', d?.user_id || d?.user?.id, d?.user_name || d?.user?.name);
+      });
+      (client as any).on('Twitch.UserTimedOut', (payload: any) => {
+        const d = payload?.data;
+        deleteByUser('twitch', d?.user_id || d?.user?.id, d?.user_name || d?.user?.name);
+      });
+      (client as any).on('YouTube.MessageDeleted', (payload: any) => {
+        deleteByMessageId('youtube', payload?.data?.eventId || payload?.data?.messageId);
+      });
+      (client as any).on('Kick.ChatMessageDeleted', (payload: any) => {
+        deleteByMessageId('kick', payload?.data?.messageId || payload?.data?.id);
+      });
+      (client as any).on('Kick.ChatCleared', () => clearPlatformMessages('kick'));
+      (client as any).on('Kick.UserBanned', (payload: any) => {
+        const d = payload?.data;
+        deleteByUser('kick', d?.user?.id, d?.user?.name || d?.username);
+      });
+      (client as any).on('Kick.UserTimedOut', (payload: any) => {
+        const d = payload?.data;
+        deleteByUser('kick', d?.user?.id, d?.user?.name || d?.username);
       });
 
       // Real-time Viewer & Like Counters
@@ -670,6 +808,7 @@ export function useChatFeed(settings: ChatSettings) {
         const d = payload?.data;
         const username = d?.username || 'Donor';
         const amount = d?.amount ?? '';
+        const currency = d?.currency || '';
         const message = d?.message || '';
         const eventId = d?.eventId || d?.transactionId || d?.id || d?._id;
         const dedupKey = eventId
@@ -681,7 +820,7 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.provider || d?.platform, current),
           username,
-          eventTitle: `tipped ${amount} ${d?.currency || ''}`.trim(),
+          eventTitle: tr(current.lang, `tipped ${amount} ${currency}`, `донат ${amount} ${currency}`).trim(),
           text: message,
         });
       });
@@ -703,8 +842,61 @@ export function useChatFeed(settings: ChatSettings) {
           kind: 'event',
           platform: resolveDonationPlatform(d?.provider || d?.platform, current),
           username,
-          eventTitle: `donated ${amount}`.trim(),
+          eventTitle: tr(current.lang, `donated ${amount}`, `донат ${amount}`).trim(),
           text: message,
+        });
+      });
+
+      // Additional ChatRD support platforms (Patreon, TipeeeStream, Ko-Fi, Fourthwall)
+      (client as any).on('Patreon.PledgeCreated', (payload: any) => {
+        const cur = settingsRef.current;
+        const d = payload?.data;
+        const username = d?.attributes?.full_name || d?.user?.name || 'Patron';
+        pushItem({
+          kind: 'event',
+          platform: resolveDonationPlatform(d?.platform, cur),
+          username,
+          eventTitle: tr(cur.lang, 'supported on Patreon', 'поддержал(а) на Patreon'),
+          text: d?.message || '',
+        });
+      });
+
+      (client as any).on('TipeeeStream.Donation', (payload: any) => {
+        const cur = settingsRef.current;
+        const d = payload?.data;
+        const amount = d?.formattedAmount || `${d?.amount || ''} ${d?.currency || ''}`.trim();
+        pushItem({
+          kind: 'event',
+          platform: resolveDonationPlatform(d?.platform, cur),
+          username: d?.username || 'Supporter',
+          eventTitle: tr(cur.lang, `donated ${amount} (TipeeeStream)`, `донат ${amount} (TipeeeStream)`).trim(),
+          text: d?.message || '',
+        });
+      });
+
+      (client as any).on('Kofi.Donation', (payload: any) => {
+        const cur = settingsRef.current;
+        const d = payload?.data;
+        const amount = `${d?.amount || ''} ${d?.currency || ''}`.trim();
+        pushItem({
+          kind: 'event',
+          platform: resolveDonationPlatform(d?.platform, cur),
+          username: d?.from || 'Supporter',
+          eventTitle: tr(cur.lang, `bought a Ko-Fi (${amount})`, `поддержал(а) на Ko-Fi (${amount})`).trim(),
+          text: d?.message || '',
+        });
+      });
+
+      (client as any).on('Fourthwall.Donation', (payload: any) => {
+        const cur = settingsRef.current;
+        const d = payload?.data;
+        const amount = `${d?.amount?.value || d?.amount || ''} ${d?.amount?.currency || ''}`.trim();
+        pushItem({
+          kind: 'event',
+          platform: resolveDonationPlatform(d?.platform, cur),
+          username: d?.username || 'Supporter',
+          eventTitle: tr(cur.lang, `donated ${amount} (Fourthwall)`, `донат ${amount} (Fourthwall)`).trim(),
+          text: d?.message || '',
         });
       });
     } catch {
@@ -909,7 +1101,7 @@ export function useChatFeed(settings: ChatSettings) {
       ws?.close();
       setTikfinityConnected(false);
     };
-  }, [settings.tikfinityDirect, settings.tikfinityPort, settings.showTikTok, pushItem]);
+  }, [settings.tikfinityDirect, settings.tikfinityPort, settings.showTikTok, pushItem, isDuplicateEvent]);
 
   const pushForcedItem = useCallback(
     (item: Omit<ChatItem, 'id' | 'timestamp'>) => pushItem(item, { force: true }),

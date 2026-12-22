@@ -244,11 +244,18 @@ export interface ChatItem {
   kind: 'message' | 'event';
   platform: Platform;
   username: string;
+  userId?: string;
+  messageId?: string;
   avatar?: string;
   color?: string;
   badges?: string[];
   text: string;
   eventTitle?: string;
+  imageUrl?: string;
+  stickerUrl?: string;
+  isFirstMessage?: boolean;
+  pronouns?: string;
+  fanClubTag?: string;
   timestamp: number;
 }
 
