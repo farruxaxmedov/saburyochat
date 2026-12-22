@@ -27,11 +27,13 @@ const WidgetOnlyView: React.FC<{
   settings: ChatSettings;
   items: ReturnType<typeof useChatFeed>['items'];
   stats: ReturnType<typeof useChatFeed>['stats'];
+  hypeTrain: ReturnType<typeof useChatFeed>['hypeTrain'];
+  twitchGoals: ReturnType<typeof useChatFeed>['twitchGoals'];
   sbConnected: boolean;
   tikfinityConnected: boolean;
   sendChatMessage: ReturnType<typeof useChatFeed>['sendChatMessage'];
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
-}> = React.memo(({ settings, items, stats, sbConnected, tikfinityConnected, sendChatMessage, removeItem }) => {
+}> = React.memo(({ settings, items, stats, hypeTrain, twitchGoals, sbConnected, tikfinityConnected, sendChatMessage, removeItem }) => {
   const handleSendMessage = useCallback(
     (text: string) => {
       sendChatMessage(text, resolveSendPlatform(settings));
@@ -45,6 +47,8 @@ const WidgetOnlyView: React.FC<{
         settings={settings}
         items={items}
         stats={stats}
+        hypeTrain={hypeTrain}
+        twitchGoals={twitchGoals}
         onDeleteItem={removeItem}
         onSendMessage={handleSendMessage}
       />
@@ -111,6 +115,8 @@ export const App: React.FC = () => {
         settings={settings}
         items={feed.items}
         stats={feed.stats}
+        hypeTrain={feed.hypeTrain}
+        twitchGoals={feed.twitchGoals}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
         sendChatMessage={feed.sendChatMessage}
@@ -126,6 +132,8 @@ export const App: React.FC = () => {
         onChange={setSettings}
         items={feed.items}
         stats={feed.stats}
+        hypeTrain={feed.hypeTrain}
+        twitchGoals={feed.twitchGoals}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
         pushItem={feed.pushItem}

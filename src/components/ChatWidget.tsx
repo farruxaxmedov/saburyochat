@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
-import { ChatItem, ChatSettings, Platform, PlatformStats } from '../types';
+import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchGoalState } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
 import { tr } from '../utils/i18n';
 
@@ -8,6 +8,8 @@ interface Props {
   settings: ChatSettings;
   items: ChatItem[];
   stats: PlatformStats;
+  hypeTrain?: HypeTrainState | null;
+  twitchGoals?: TwitchGoalState[];
   isPreview?: boolean;
   onDeleteItem?: (id: string) => void;
   onSendMessage?: (text: string) => void;
@@ -83,6 +85,62 @@ const BADGE_SVG_MAP: Record<string, string> = {
   VERIFIED: './images/badges/badge-verified.svg',
   BOT: './images/badges/badge-bot.svg',
 };
+
+const sevenTvPaintCache = new Map<string, string | null>();
+const sevenTvPaintInflight = new Map<string, Promise<string | null>>();
+
+function rgbaIntToCss(color: number): string {
+  const c = color >>> 0;
+  const r = (c >>> 24) & 0xff;
+  const g = (c >>> 16) & 0xff;
+  const b = (c >>> 8) & 0xff;
+  const a = (c & 0xff) / 255;
+  return `rgba(${r}, ${g}, ${b}, ${a.toFixed(2)})`;
+}
+
+function buildSevenTvGradient(paint: any): string | null {
+  const stops = Array.isArray(paint?.stops) ? paint.stops : [];
+  if (stops.length < 2) return null;
+  const stopStr = stops
+    .map((s: any) => `${rgbaIntToCss(Number(s.color ?? 0))} ${Math.round((Number(s.at ?? 0)) * 100)}%`)
+    .join(', ');
+  const angle = typeof paint?.angle === 'number' ? paint.angle : 90;
+  if (paint?.function === 'RADIAL_GRADIENT') {
+    return `radial-gradient(circle, ${stopStr})`;
+  }
+  return `linear-gradient(${angle}deg, ${stopStr})`;
+}
+
+function fetchSevenTvPaint(userId: string): Promise<string | null> {
+  const key = userId.trim();
+  if (!key) return Promise.resolve(null);
+  if (sevenTvPaintCache.has(key)) {
+    return Promise.resolve(sevenTvPaintCache.get(key) ?? null);
+  }
+  const existing = sevenTvPaintInflight.get(key);
+  if (existing) return existing;
+  const req = fetch(`https://7tv.io/v3/users/twitch/${encodeURIComponent(key)}`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const paint = data?.style?.paint || null;
+      const css = paint ? buildSevenTvGradient(paint) : null;
+      if (sevenTvPaintCache.size >= 200) {
+        const oldest = sevenTvPaintCache.keys().next().value;
+        if (oldest !== undefined) sevenTvPaintCache.delete(oldest);
+      }
+      sevenTvPaintCache.set(key, css);
+      return css;
+    })
+    .catch(() => {
+      sevenTvPaintCache.set(key, null);
+      return null;
+    })
+    .finally(() => {
+      sevenTvPaintInflight.delete(key);
+    });
+  sevenTvPaintInflight.set(key, req);
+  return req;
+}
 
 const twitchAvatarCache = new Map<string, string | null>();
 const twitchAvatarInflight = new Map<string, Promise<string | null>>();
@@ -361,6 +419,7 @@ const ChatItemRow: React.FC<{
   showPlatformIcons: boolean;
   showBadges: boolean;
   showTwitchPronouns: boolean;
+  showTwitchSevenTVPaint: boolean;
   showYouTubeSuperStickerGif: boolean;
   embedImagesAllowed: boolean;
   imageEmbeddingFilter: boolean;
@@ -382,6 +441,7 @@ const ChatItemRow: React.FC<{
     showPlatformIcons,
     showBadges,
     showTwitchPronouns,
+    showTwitchSevenTVPaint,
     showYouTubeSuperStickerGif,
     embedImagesAllowed,
     imageEmbeddingFilter,
@@ -395,6 +455,22 @@ const ChatItemRow: React.FC<{
     const meta = PLATFORM_META[item.platform];
     const isHighlighted =
       highlightMessages && item.kind === 'message' && /\bsaburyo\b/i.test(item.text);
+    const [paintCss, setPaintCss] = useState<string | null>(null);
+
+    useEffect(() => {
+      if (!showTwitchSevenTVPaint || item.platform !== 'twitch' || !item.userId) {
+        setPaintCss(null);
+        return;
+      }
+      let active = true;
+      fetchSevenTvPaint(item.userId).then((css) => {
+        if (active) setPaintCss(css);
+      });
+      return () => {
+        active = false;
+      };
+    }, [showTwitchSevenTVPaint, item.platform, item.userId]);
+
     const embedImg =
       item.kind === 'message'
         ? item.imageUrl ||
@@ -512,7 +588,14 @@ const ChatItemRow: React.FC<{
                     </span>
                   )}
 
-                  <span className="chat-user" style={{ color: item.color || meta.color }}>
+                  <span
+                    className={`chat-user ${paintCss ? 'chat-user-painted' : ''}`}
+                    style={
+                      paintCss
+                        ? { backgroundImage: paintCss }
+                        : { color: item.color || meta.color }
+                    }
+                  >
                     {item.username}
                   </span>
 
@@ -581,7 +664,7 @@ const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => v
   });
 
 export const ChatWidget: React.FC<Props> = React.memo(
-  ({ settings, items, stats, isPreview, onDeleteItem, onSendMessage }) => {
+  ({ settings, items, stats, hypeTrain, twitchGoals, isPreview, onDeleteItem, onSendMessage }) => {
     const feedRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
     const isHoveredRef = useRef(false);
@@ -669,6 +752,50 @@ export const ChatWidget: React.FC<Props> = React.memo(
           />
         )}
 
+        {settings.showTwitch &&
+          ((settings.showTwitchHypeTrainBar && hypeTrain?.active) ||
+            (settings.showTwitchGoalsBars && twitchGoals && twitchGoals.length > 0)) && (
+            <div className="twitch-progress-stack">
+              {settings.showTwitchHypeTrainBar && hypeTrain?.active && (
+                <div className="twitch-progress-bar is-hype">
+                  <div className="twitch-progress-meta">
+                    <span>
+                      {tr(settings.lang, 'Hype Train Lvl', 'Хайповоз Ур.')} {hypeTrain.level}
+                    </span>
+                    <span>{Math.min(100, Math.round((hypeTrain.progress / hypeTrain.goal) * 100))}%</span>
+                  </div>
+                  <div className="twitch-progress-track">
+                    <div
+                      className="twitch-progress-fill"
+                      style={{
+                        width: `${Math.min(100, Math.max(4, Math.round((hypeTrain.progress / hypeTrain.goal) * 100)))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+              {settings.showTwitchGoalsBars &&
+                twitchGoals?.map((goal) => (
+                  <div key={goal.id} className="twitch-progress-bar is-goal">
+                    <div className="twitch-progress-meta">
+                      <span>{goal.title}</span>
+                      <span>
+                        {goal.current} / {goal.target}
+                      </span>
+                    </div>
+                    <div className="twitch-progress-track">
+                      <div
+                        className="twitch-progress-fill"
+                        style={{
+                          width: `${Math.min(100, Math.max(2, Math.round((goal.current / goal.target) * 100)))}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+
         <div
           ref={feedRef}
           onScroll={handleFeedScroll}
@@ -711,6 +838,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 showPlatformIcons={settings.showPlatformIcons}
                 showBadges={settings.showBadges}
                 showTwitchPronouns={settings.showTwitchPronouns}
+                showTwitchSevenTVPaint={settings.showTwitchSevenTVPaint}
                 showYouTubeSuperStickerGif={settings.showYouTubeSuperStickerGif}
                 embedImagesAllowed={embedImagesAllowed}
                 imageEmbeddingFilter={settings.imageEmbeddingFilter}

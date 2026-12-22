@@ -267,3 +267,17 @@ export interface PlatformStats {
   youtubeLikes: number;
   tiktokLikes: number;
 }
+
+export interface HypeTrainState {
+  active: boolean;
+  level: number;
+  progress: number;
+  goal: number;
+}
+
+export interface TwitchGoalState {
+  id: string;
+  title: string;
+  current: number;
+  target: number;
+}
