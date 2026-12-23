@@ -47,6 +47,8 @@ const WidgetOnlyView: React.FC<{
         items={items}
         stats={stats}
         hypeTrain={hypeTrain}
+        sbConnected={sbConnected}
+        tikfinityConnected={tikfinityConnected}
         onDeleteItem={removeItem}
         onSendMessage={handleSendMessage}
       />

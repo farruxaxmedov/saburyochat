@@ -1725,6 +1725,8 @@ export const Configurator: React.FC<Props> = ({
           items={items}
           stats={stats}
           hypeTrain={hypeTrain}
+          sbConnected={sbConnected}
+          tikfinityConnected={tikfinityConnected}
           isPreview
           onDeleteItem={removeItem}
           onSendMessage={handleSendMessage}

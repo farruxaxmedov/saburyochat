@@ -8,6 +8,8 @@ interface Props {
   items: ChatItem[];
   stats: PlatformStats;
   hypeTrain?: HypeTrainState | null;
+  sbConnected?: boolean;
+  tikfinityConnected?: boolean;
   isPreview?: boolean;
   onDeleteItem?: (id: string) => void;
   onSendMessage?: (text: string) => void;
@@ -669,7 +671,17 @@ const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => v
   });
 
 export const ChatWidget: React.FC<Props> = React.memo(
-  ({ settings, items, stats, hypeTrain, isPreview, onDeleteItem, onSendMessage }) => {
+  ({
+    settings,
+    items,
+    stats,
+    hypeTrain,
+    sbConnected,
+    tikfinityConnected,
+    isPreview,
+    onDeleteItem,
+    onSendMessage,
+  }) => {
     const feedRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
     const [hasNewMessages, setHasNewMessages] = useState(false);
@@ -763,6 +775,27 @@ export const ChatWidget: React.FC<Props> = React.memo(
         } ${isPreview ? 'is-preview' : ''}`}
         style={rootStyle}
       >
+        {typeof sbConnected === 'boolean' && (
+          <div className="conn-status-pill" aria-label="Connection status">
+            <span
+              className={`conn-status-item ${sbConnected ? 'is-ok' : 'is-off'}`}
+              title={`Streamer.bot: ${sbConnected ? 'Connected' : 'Disconnected'}`}
+            >
+              <span className="conn-dot" />
+              SB
+            </span>
+            {settings.showTikTok && settings.tikfinityDirect && typeof tikfinityConnected === 'boolean' && (
+              <span
+                className={`conn-status-item ${tikfinityConnected ? 'is-ok' : 'is-off'}`}
+                title={`TikFinity: ${tikfinityConnected ? 'Connected' : 'Disconnected'}`}
+              >
+                <span className="conn-dot" />
+                TF
+              </span>
+            )}
+          </div>
+        )}
+
         {settings.showStatsBar && (
           <StatsBar
             visiblePlatforms={visiblePlatforms}
