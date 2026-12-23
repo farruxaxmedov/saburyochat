@@ -11,6 +11,7 @@ interface Props {
   sbConnected?: boolean;
   tikfinityConnected?: boolean;
   isPreview?: boolean;
+  isOverlay?: boolean;
   onDeleteItem?: (id: string) => void;
   onSendMessage?: (text: string) => void;
 }
@@ -679,6 +680,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
     sbConnected,
     tikfinityConnected,
     isPreview,
+    isOverlay,
     onDeleteItem,
     onSendMessage,
   }) => {
@@ -772,10 +774,10 @@ export const ChatWidget: React.FC<Props> = React.memo(
       <div
         className={`widget-root skin-${settings.skin} layout-${settings.layout} align-${settings.textAlignment} dir-${settings.newMessagesFrom} ${
           settings.textOutline ? 'has-outline' : ''
-        } ${isPreview ? 'is-preview' : ''}`}
+        } ${isPreview ? 'is-preview' : ''} ${isOverlay ? 'is-overlay' : ''}`}
         style={rootStyle}
       >
-        {typeof sbConnected === 'boolean' && (
+        {!isOverlay && typeof sbConnected === 'boolean' && (
           <div className="conn-status-pill" aria-label="Connection status">
             <span
               className={`conn-status-item ${sbConnected ? 'is-ok' : 'is-off'}`}
@@ -875,7 +877,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
           })}
         </div>
 
-        {hasNewMessages && settings.layout !== 'horizontal' && (
+        {!isOverlay && hasNewMessages && settings.layout !== 'horizontal' && (
           <button
             type="button"
             className="scroll-bottom-btn"

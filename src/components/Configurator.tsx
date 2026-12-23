@@ -151,6 +151,27 @@ export const Configurator: React.FC<Props> = ({
     onChange({ ...settings, [key]: value });
   };
 
+  const [copiedOverlay, setCopiedOverlay] = useState(false);
+  const copyOverlayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleCopyOverlayUrl = async () => {
+    const url = `${serializeSettingsToUrl({
+      ...settings,
+      chatBackgroundOpacity: 0,
+      chatField: false,
+      chatModeration: false,
+      scrollbar: false,
+    })}&overlay=1`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedOverlay(true);
+      if (copyOverlayTimerRef.current) clearTimeout(copyOverlayTimerRef.current);
+      copyOverlayTimerRef.current = setTimeout(() => setCopiedOverlay(false), 2000);
+    } catch {
+      window.prompt('Copy Overlay URL:', url);
+    }
+  };
+
   const handleCopyUrl = async () => {
     const url = serializeSettingsToUrl(settings);
     try {
@@ -1679,8 +1700,16 @@ export const Configurator: React.FC<Props> = ({
                   : 'COPY WIDGET URL'}
               </span>
               <span className="btn-gold-sub">
-                {'Copy to OBS Browser Source'}
+                {'Copy to OBS Dock'}
               </span>
+            </button>
+            <button
+              className="btn-secondary"
+              title="Copy transparent chat URL for OBS Browser Source (scene overlay)"
+              onClick={handleCopyOverlayUrl}
+            >
+              {copiedOverlay ? <Check size={15} /> : <Link2 size={15} />}
+              {copiedOverlay ? 'Copied!' : 'Overlay URL'}
             </button>
             <button className="btn-secondary" onClick={() => setImportOpen(true)}>
               <Upload size={15} /> {'Import Settings'}

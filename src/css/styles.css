@@ -1647,3 +1647,13 @@ details[open] .chev {
   box-shadow: 0 0 6px rgba(239, 68, 68, 0.75);
 }
 
+.widget-root.is-overlay {
+  pointer-events: none;
+  background: transparent !important;
+}
+
+.widget-root.is-overlay .chat-feed:not(.layout-horizontal) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%);
+}
+

@@ -29,9 +29,10 @@ const WidgetOnlyView: React.FC<{
   hypeTrain: ReturnType<typeof useChatFeed>['hypeTrain'];
   sbConnected: boolean;
   tikfinityConnected: boolean;
+  isOverlay: boolean;
   sendChatMessage: ReturnType<typeof useChatFeed>['sendChatMessage'];
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
-}> = React.memo(({ settings, items, stats, hypeTrain, sbConnected, tikfinityConnected, sendChatMessage, removeItem }) => {
+}> = React.memo(({ settings, items, stats, hypeTrain, sbConnected, tikfinityConnected, isOverlay, sendChatMessage, removeItem }) => {
   const handleSendMessage = useCallback(
     (text: string) => {
       sendChatMessage(text, resolveSendPlatform(settings));
@@ -39,22 +40,34 @@ const WidgetOnlyView: React.FC<{
     [sendChatMessage, settings]
   );
 
+  const effectiveSettings = isOverlay
+    ? {
+        ...settings,
+        chatField: false,
+        chatModeration: false,
+        scrollbar: false,
+      }
+    : settings;
+
   return (
     <ChatWidget
-      settings={settings}
+      settings={effectiveSettings}
       items={items}
       stats={stats}
       hypeTrain={hypeTrain}
-      sbConnected={sbConnected}
-      tikfinityConnected={tikfinityConnected}
-      onDeleteItem={removeItem}
-      onSendMessage={handleSendMessage}
+      sbConnected={isOverlay ? undefined : sbConnected}
+      tikfinityConnected={isOverlay ? undefined : tikfinityConnected}
+      isOverlay={isOverlay}
+      onDeleteItem={isOverlay ? undefined : removeItem}
+      onSendMessage={isOverlay ? undefined : handleSendMessage}
     />
   );
 });
 
 export const App: React.FC = () => {
-  const isWidgetMode = new URLSearchParams(window.location.search).get('mode') === 'widget';
+  const params = new URLSearchParams(window.location.search);
+  const isWidgetMode = params.get('mode') === 'widget';
+  const isOverlayMode = params.get('overlay') === '1';
 
   const [settings, setSettings] = useState<ChatSettings>(() => {
     if (isWidgetMode) {
@@ -105,6 +118,7 @@ export const App: React.FC = () => {
         hypeTrain={feed.hypeTrain}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
+        isOverlay={isOverlayMode}
         sendChatMessage={feed.sendChatMessage}
         removeItem={feed.removeItem}
       />
