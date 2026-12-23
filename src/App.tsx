@@ -3,7 +3,6 @@ import { ChatSettings, DEFAULT_SETTINGS } from './types';
 import { parseSettingsFromUrl } from './utils/settingsUrl';
 import { resolveSendPlatform } from './utils/platform';
 import { ChatWidget } from './components/ChatWidget';
-import { StreamerbotToast } from './components/StreamerbotToast';
 import { useChatFeed } from './hooks/useChatFeed';
 
 const Configurator = React.lazy(() =>
@@ -41,28 +40,16 @@ const WidgetOnlyView: React.FC<{
   );
 
   return (
-    <>
-      <ChatWidget
-        settings={settings}
-        items={items}
-        stats={stats}
-        hypeTrain={hypeTrain}
-        sbConnected={sbConnected}
-        tikfinityConnected={tikfinityConnected}
-        onDeleteItem={removeItem}
-        onSendMessage={handleSendMessage}
-      />
-      <div className="toast-stack">
-        <StreamerbotToast sbConnected={sbConnected} />
-        {settings.showTikTok && settings.tikfinityDirect && (
-          <StreamerbotToast
-            sbConnected={tikfinityConnected}
-            serviceName="TikFinity"
-            errorText="Error connecting to TikFinity."
-          />
-        )}
-      </div>
-    </>
+    <ChatWidget
+      settings={settings}
+      items={items}
+      stats={stats}
+      hypeTrain={hypeTrain}
+      sbConnected={sbConnected}
+      tikfinityConnected={tikfinityConnected}
+      onDeleteItem={removeItem}
+      onSendMessage={handleSendMessage}
+    />
   );
 });
 

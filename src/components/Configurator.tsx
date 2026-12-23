@@ -30,7 +30,6 @@ import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsU
 import { resolveSendPlatform } from '../utils/platform';
 import { playNotificationSound } from '../utils/sound';
 import { ChatWidget } from './ChatWidget';
-import { StreamerbotToast } from './StreamerbotToast';
 import {
   StreamerbotIcon,
   SpeakerbotIcon,
@@ -1731,17 +1730,6 @@ export const Configurator: React.FC<Props> = ({
           onDeleteItem={removeItem}
           onSendMessage={handleSendMessage}
         />
-
-        <div className="toast-stack">
-          <StreamerbotToast sbConnected={sbConnected} />
-          {settings.showTikTok && settings.tikfinityDirect && (
-            <StreamerbotToast
-              sbConnected={tikfinityConnected}
-              serviceName="TikFinity"
-              errorText="Error connecting to TikFinity."
-            />
-          )}
-        </div>
       </main>
 
       {importOpen && (
