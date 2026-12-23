@@ -20,7 +20,7 @@ body,
   height: 100%;
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   color: var(--text);
-  background: #1c1e24;
+  background: transparent;
 }
 
 /* Configurator Shell */
