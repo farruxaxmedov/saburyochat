@@ -1691,26 +1691,27 @@ export const Configurator: React.FC<Props> = ({
           </div>
         </div>
         <div className="sidebar-footer">
-          <div className="sidebar-footer-actions">
+          <div className="sidebar-footer-primary">
             <button className="btn-gold" onClick={handleCopyUrl}>
               <span className="btn-gold-main">
                 {copied ? <Check size={16} /> : <Link2 size={16} />}
-                {copied
-                  ? 'COPIED!'
-                  : 'COPY WIDGET URL'}
+                {copied ? 'COPIED!' : 'COPY WIDGET URL'}
               </span>
-              <span className="btn-gold-sub">
-                {'Copy to OBS Dock'}
-              </span>
+              <span className="btn-gold-sub">Copy to OBS Dock</span>
             </button>
             <button
-              className="btn-secondary"
+              className="btn-gold"
               title="Copy transparent chat URL for OBS Browser Source (scene overlay)"
               onClick={handleCopyOverlayUrl}
             >
-              {copiedOverlay ? <Check size={15} /> : <Link2 size={15} />}
-              {copiedOverlay ? 'Copied!' : 'Overlay URL'}
+              <span className="btn-gold-main">
+                {copiedOverlay ? <Check size={16} /> : <Link2 size={16} />}
+                {copiedOverlay ? 'COPIED!' : 'COPY OVERLAY URL'}
+              </span>
+              <span className="btn-gold-sub">Copy to OBS Browser Source</span>
             </button>
+          </div>
+          <div className="sidebar-footer-actions">
             <button className="btn-secondary" onClick={() => setImportOpen(true)}>
               <Upload size={15} /> {'Import Settings'}
             </button>

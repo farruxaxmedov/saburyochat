@@ -596,6 +596,12 @@ details[open] .chev {
   gap: 8px;
 }
 
+.sidebar-footer-primary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 .sidebar-footer-actions {
   display: flex;
   align-items: stretch;
