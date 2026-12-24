@@ -499,7 +499,7 @@ const ChatItemRow: React.FC<{
 
     return (
       <div
-        className={`chat-card ${item.kind === 'event' ? 'is-event' : ''} ${
+        className={`chat-card platform-${item.platform} ${item.kind === 'event' ? 'is-event' : ''} ${
           isGrouped ? 'is-grouped' : ''
         } ${isHighlighted ? 'is-highlighted' : ''} ${
           enablePowerUp && item.platform === 'twitch' && item.kind === 'event'

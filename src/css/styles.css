@@ -1663,3 +1663,23 @@ details[open] .chev {
   mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%);
 }
 
+.widget-root:not(.skin-minimal) .chat-card.platform-twitch:not(.is-highlighted) {
+  border-left: 3px solid #9146ff;
+  box-shadow: 0 0 14px rgba(145, 70, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.widget-root:not(.skin-minimal) .chat-card.platform-youtube:not(.is-highlighted) {
+  border-left: 3px solid #ff0033;
+  box-shadow: 0 0 14px rgba(255, 0, 51, 0.22), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.widget-root:not(.skin-minimal) .chat-card.platform-kick:not(.is-highlighted) {
+  border-left: 3px solid #53fc18;
+  box-shadow: 0 0 14px rgba(83, 252, 24, 0.20), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.widget-root:not(.skin-minimal) .chat-card.platform-tiktok:not(.is-highlighted) {
+  border-left: 3px solid #ff2c55;
+  box-shadow: -2px 0 14px rgba(255, 44, 85, 0.22), 2px 0 14px rgba(37, 244, 238, 0.20), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
