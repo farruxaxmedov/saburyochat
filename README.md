@@ -5,7 +5,8 @@
 
 A chat & events overlay/tool for Twitch, YouTube, TikTok, Kick, Streamlabs, StreamElements
 
-<img width="1916" height="909" alt="image" src="https://github.com/user-attachments/assets/6c9d9ef8-02fa-4d27-9f28-03a1af6e4129" />
+<img width="1919" height="912" alt="image" src="https://github.com/user-attachments/assets/989666d3-ee5f-48ad-a942-73975ec230da" />
+
 
 
 
