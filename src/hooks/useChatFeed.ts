@@ -955,8 +955,15 @@ export function useChatFeed(settings: ChatSettings) {
               !window.location.hostname.endsWith('github.io')
           ? window.location.hostname
           : 'localhost';
+      const isLanVite =
+        window.location.port === '5173' &&
+        window.location.hostname !== 'localhost' &&
+        window.location.hostname !== '127.0.0.1';
+      const tikfinityUrl = isLanVite
+        ? `ws://${window.location.host}/tikfinity-ws`
+        : `ws://${tikfinityHost}:${settings.tikfinityPort}`;
       try {
-        ws = new WebSocket(`ws://${tikfinityHost}:${settings.tikfinityPort}`);
+        ws = new WebSocket(tikfinityUrl);
       } catch {
         setTikfinityConnected(false);
         return;
