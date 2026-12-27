@@ -944,8 +944,19 @@ export function useChatFeed(settings: ChatSettings) {
       if (disposed) return;
 
       // In strict HTTPS contexts without localhost exception, ws:// may throw SecurityError
+      const tikfinityHost =
+        settings.sbHost &&
+        settings.sbHost !== 'localhost' &&
+        settings.sbHost !== '127.0.0.1'
+          ? settings.sbHost
+          : window.location.hostname &&
+              window.location.hostname !== 'localhost' &&
+              window.location.hostname !== '127.0.0.1' &&
+              !window.location.hostname.endsWith('github.io')
+          ? window.location.hostname
+          : 'localhost';
       try {
-        ws = new WebSocket(`ws://localhost:${settings.tikfinityPort}`);
+        ws = new WebSocket(`ws://${tikfinityHost}:${settings.tikfinityPort}`);
       } catch {
         setTikfinityConnected(false);
         return;
@@ -1119,7 +1130,7 @@ export function useChatFeed(settings: ChatSettings) {
       ws?.close();
       setTikfinityConnected(false);
     };
-  }, [settings.tikfinityDirect, settings.tikfinityPort, settings.showTikTok, pushItem, isDuplicateEvent]);
+  }, [settings.tikfinityDirect, settings.tikfinityPort, settings.sbHost, settings.showTikTok, pushItem, isDuplicateEvent]);
 
   const pushForcedItem = useCallback(
     (item: Omit<ChatItem, 'id' | 'timestamp'>) => pushItem(item, { force: true }),
