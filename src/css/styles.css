@@ -908,13 +908,53 @@ details[open] .chev {
 }
 
 .chat-card.is-event {
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   border: none !important;
+  border-left: 3px solid var(--event-color, #eab308) !important;
+  border-right: 3px solid var(--event-color, #eab308) !important;
   border-radius: 6px !important;
   padding: 8px 12px !important;
+  background: color-mix(in srgb, var(--event-color, #eab308) 18%, rgba(16, 18, 24, 0.88)) !important;
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+.event-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.event-banner-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.event-kind-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--event-color, #eab308);
+}
+
+.event-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 800;
+  color: #ffffff;
+  background: color-mix(in srgb, var(--event-color, #eab308) 38%, rgba(16, 18, 24, 0.7));
+  border: 1px solid color-mix(in srgb, var(--event-color, #eab308) 55%, transparent);
 }
 
 .event-card-body {
@@ -1073,7 +1113,7 @@ details[open] .chev {
   flex-shrink: 0;
 }
 
-.skin-minimal .chat-card {
+.skin-minimal .chat-card:not(.is-event) {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -1663,22 +1703,22 @@ details[open] .chev {
   mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%);
 }
 
-.widget-root:not(.skin-minimal) .chat-card.platform-twitch:not(.is-highlighted) {
+.widget-root:not(.skin-minimal) .chat-card.platform-twitch:not(.is-highlighted):not(.is-event) {
   border-left: 3px solid #9146ff;
   box-shadow: 0 0 14px rgba(145, 70, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
-.widget-root:not(.skin-minimal) .chat-card.platform-youtube:not(.is-highlighted) {
+.widget-root:not(.skin-minimal) .chat-card.platform-youtube:not(.is-highlighted):not(.is-event) {
   border-left: 3px solid #ff0033;
   box-shadow: 0 0 14px rgba(255, 0, 51, 0.22), 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
-.widget-root:not(.skin-minimal) .chat-card.platform-kick:not(.is-highlighted) {
+.widget-root:not(.skin-minimal) .chat-card.platform-kick:not(.is-highlighted):not(.is-event) {
   border-left: 3px solid #53fc18;
   box-shadow: 0 0 14px rgba(83, 252, 24, 0.20), 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
-.widget-root:not(.skin-minimal) .chat-card.platform-tiktok:not(.is-highlighted) {
+.widget-root:not(.skin-minimal) .chat-card.platform-tiktok:not(.is-highlighted):not(.is-event) {
   border-left: 3px solid #ff2c55;
   box-shadow: -2px 0 14px rgba(255, 44, 85, 0.22), 2px 0 14px rgba(37, 244, 238, 0.20), 0 4px 12px rgba(0, 0, 0, 0.28);
 }

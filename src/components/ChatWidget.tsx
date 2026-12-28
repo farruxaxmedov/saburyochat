@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { User, ThumbsUp, Heart, Trash2, Send } from 'lucide-react';
+import { User, ThumbsUp, Heart, Trash2, Send, Gift, Users, Star, Sparkles, DollarSign } from 'lucide-react';
 import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
 
@@ -416,6 +416,93 @@ const StatsBar: React.FC<{
   );
 });
 
+interface EventStyleMeta {
+  tag: string;
+  color: string;
+  badge?: string;
+  icon: 'raid' | 'gift' | 'money' | 'sub' | 'follow' | 'spark';
+}
+
+function classifyEvent(eventTitle?: string, text?: string, fallbackColor = '#eab308'): EventStyleMeta {
+  const title = (eventTitle || '').trim();
+  const body = (text || '').trim();
+  const combined = `${title} ${body}`.toLowerCase();
+
+  if (combined.includes('raid')) {
+    const m = title.match(/(\d+\s*viewers?)/i);
+    return { tag: 'RAID', color: '#22c55e', badge: m?.[1], icon: 'raid' };
+  }
+  if (combined.includes('superchat') || combined.includes('super chat') || combined.includes('super sticker')) {
+    const m = title.match(/([$€£₽]\s*[\d.,]+|\d+[\d.,]*\s*(?:usd|eur|rub|₽|\$))/i);
+    return {
+      tag: combined.includes('sticker') ? 'SUPER STICKER' : 'SUPERCHAT',
+      color: '#f97316',
+      badge: m?.[1],
+      icon: 'money',
+    };
+  }
+  if (
+    combined.includes('donat') ||
+    combined.includes('tip') ||
+    combined.includes('pledg') ||
+    combined.includes('cheer') ||
+    combined.includes('bits') ||
+    combined.includes('jewel')
+  ) {
+    const m = title.match(/([$€£₽]\s*[\d.,]+|\d+\s*(?:bits|jewels?)|\d+[\d.,]*\s*(?:usd|eur|rub|₽|\$))/i);
+    return {
+      tag: combined.includes('bits') || combined.includes('cheer') ? 'CHEER' : 'DONATION',
+      color: '#f97316',
+      badge: m?.[1],
+      icon: 'money',
+    };
+  }
+  if (combined.includes('gifted') && (combined.includes('sub') || combined.includes('membership'))) {
+    const m = title.match(/(\d+\s*(?:subs?|memberships?))/i);
+    return { tag: 'GIFT SUBS', color: '#a855f7', badge: m?.[1], icon: 'gift' };
+  }
+  if (combined.includes('gift') || combined.includes('kicks')) {
+    const m =
+      body.match(/(\d+x\s+[^\uD800-\uDFFF\n]+)/i) ||
+      title.match(/(\d+\s*kicks?)/i);
+    return { tag: 'GIFT', color: '#f43f5e', badge: m?.[1]?.trim(), icon: 'gift' };
+  }
+  if (combined.includes('follow')) {
+    return { tag: 'NEW FOLLOWER', color: '#ec4899', icon: 'follow' };
+  }
+  if (combined.includes('resub') || combined.includes('sub') || combined.includes('member') || combined.includes('sponsor')) {
+    const m = title.match(/(\d+\s*mo(?:nths?)?)/i) || body.match(/(\d+\s*mo(?:nths?)?)/i);
+    return {
+      tag: combined.includes('resub') ? 'RESUB' : 'SUBSCRIPTION',
+      color: '#a855f7',
+      badge: m?.[1],
+      icon: 'sub',
+    };
+  }
+  if (combined.includes('like')) {
+    const m = title.match(/(\d+x)/i);
+    return { tag: 'LIKE', color: '#f43f5e', badge: m?.[1], icon: 'follow' };
+  }
+  return { tag: 'EVENT', color: fallbackColor, icon: 'spark' };
+}
+
+function EventKindIcon({ kind }: { kind: EventStyleMeta['icon'] }) {
+  switch (kind) {
+    case 'raid':
+      return <Users size={12} />;
+    case 'gift':
+      return <Gift size={12} />;
+    case 'money':
+      return <DollarSign size={12} />;
+    case 'sub':
+      return <Star size={12} />;
+    case 'follow':
+      return <Heart size={12} />;
+    default:
+      return <Sparkles size={12} />;
+  }
+}
+
 const ChatItemRow: React.FC<{
   item: ChatItem;
   isGrouped: boolean;
@@ -497,6 +584,9 @@ const ChatItemRow: React.FC<{
         ? item.fanClubTag
         : null;
 
+    const eventMeta =
+      item.kind === 'event' ? classifyEvent(item.eventTitle, item.text, meta.color) : null;
+
     return (
       <div
         className={`chat-card platform-${item.platform} ${item.kind === 'event' ? 'is-event' : ''} ${
@@ -509,46 +599,57 @@ const ChatItemRow: React.FC<{
         style={
           {
             '--accent': meta.color,
-            ...(item.kind === 'event' ? { background: meta.pillBg, color: meta.pillText } : {}),
+            ...(eventMeta ? { '--event-color': eventMeta.color } : {}),
           } as React.CSSProperties
         }
       >
-        {item.kind === 'event' ? (
-          <div className="event-row">
-            {showAvatars && (
-              <div className="event-avatar-col">
-                <AvatarImg
-                  platform={item.platform}
-                  src={item.avatar}
-                  username={item.username}
-                  fallbackColor={item.color || meta.color}
-                />
-              </div>
-            )}
-            <div className="event-card-body">
-              <div className="event-header-line">
-                {showPlatformIcons && (
-                  <PlatformLogoImg
-                    src={meta.logo}
-                    label={meta.label}
-                    short={meta.short}
-                    color={meta.color}
-                    className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+        {item.kind === 'event' && eventMeta ? (
+          <div className="event-banner">
+            <div className="event-banner-top">
+              <span className="event-kind-label">
+                <EventKindIcon kind={eventMeta.icon} />
+                {eventMeta.tag}
+              </span>
+              {eventMeta.badge && <span className="event-pill-badge">{eventMeta.badge}</span>}
+            </div>
+            <div className="event-row">
+              {showAvatars && (
+                <div className="event-avatar-col">
+                  <AvatarImg
+                    platform={item.platform}
+                    src={item.avatar}
+                    username={item.username}
+                    fallbackColor={item.color || eventMeta.color}
+                  />
+                </div>
+              )}
+              <div className="event-card-body">
+                <div className="event-header-line">
+                  {showPlatformIcons && (
+                    <PlatformLogoImg
+                      src={meta.logo}
+                      label={meta.label}
+                      short={meta.short}
+                      color={meta.color}
+                      className={`chat-platform-logo chat-platform-logo-${item.platform}`}
+                    />
+                  )}
+                  <strong className="event-user" style={{ color: eventMeta.color }}>
+                    {item.username}
+                  </strong>
+                  {item.eventTitle && <span className="event-title-text">{item.eventTitle}</span>}
+                </div>
+                {item.text && <div className="event-message-text">{item.text}</div>}
+                {showYouTubeSuperStickerGif && item.stickerUrl && (
+                  <img
+                    src={item.stickerUrl}
+                    alt={item.eventTitle || 'Super Sticker'}
+                    className="chat-sticker-img"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                   />
                 )}
-                <strong className="event-user">{item.username}</strong>
-                {item.eventTitle && <span className="event-title-text">{item.eventTitle}</span>}
               </div>
-              {item.text && <div className="event-message-text">{item.text}</div>}
-              {showYouTubeSuperStickerGif && item.stickerUrl && (
-                <img
-                  src={item.stickerUrl}
-                  alt={item.eventTitle || 'Super Sticker'}
-                  className="chat-sticker-img"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                />
-              )}
             </div>
           </div>
         ) : (
