@@ -27,12 +27,13 @@ const WidgetOnlyView: React.FC<{
   items: ReturnType<typeof useChatFeed>['items'];
   stats: ReturnType<typeof useChatFeed>['stats'];
   hypeTrain: ReturnType<typeof useChatFeed>['hypeTrain'];
+  twitchPoll: ReturnType<typeof useChatFeed>['twitchPoll'];
   sbConnected: boolean;
   tikfinityConnected: boolean;
   isOverlay: boolean;
   sendChatMessage: ReturnType<typeof useChatFeed>['sendChatMessage'];
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
-}> = React.memo(({ settings, items, stats, hypeTrain, sbConnected, tikfinityConnected, isOverlay, sendChatMessage, removeItem }) => {
+}> = React.memo(({ settings, items, stats, hypeTrain, twitchPoll, sbConnected, tikfinityConnected, isOverlay, sendChatMessage, removeItem }) => {
   const handleSendMessage = useCallback(
     (text: string, target?: 'twitch' | 'youtube' | 'kick' | 'tiktok' | 'all') => {
       sendChatMessage(text, target ?? resolveSendPlatform(settings));
@@ -55,6 +56,7 @@ const WidgetOnlyView: React.FC<{
       items={items}
       stats={stats}
       hypeTrain={hypeTrain}
+      twitchPoll={twitchPoll}
       sbConnected={isOverlay ? undefined : sbConnected}
       tikfinityConnected={isOverlay ? undefined : tikfinityConnected}
       isOverlay={isOverlay}
@@ -116,6 +118,7 @@ export const App: React.FC = () => {
         items={feed.items}
         stats={feed.stats}
         hypeTrain={feed.hypeTrain}
+        twitchPoll={feed.twitchPoll}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
         isOverlay={isOverlayMode}
@@ -133,6 +136,7 @@ export const App: React.FC = () => {
         items={feed.items}
         stats={feed.stats}
         hypeTrain={feed.hypeTrain}
+        twitchPoll={feed.twitchPoll}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
         pushItem={feed.pushItem}

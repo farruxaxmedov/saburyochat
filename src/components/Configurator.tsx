@@ -25,6 +25,7 @@ import {
   Skin,
   LayoutMode,
   AnimationMode,
+  TwitchPollState,
 } from '../types';
 import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
 import { resolveSendPlatform } from '../utils/platform';
@@ -47,6 +48,7 @@ interface Props {
   items: ChatItem[];
   stats: PlatformStats;
   hypeTrain?: HypeTrainState | null;
+  twitchPoll?: TwitchPollState | null;
   sbConnected: boolean;
   tikfinityConnected: boolean;
   pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => void;
@@ -60,6 +62,7 @@ export const Configurator: React.FC<Props> = ({
   items,
   stats,
   hypeTrain,
+  twitchPoll,
   sbConnected,
   tikfinityConnected,
   pushItem,
@@ -1756,6 +1759,7 @@ export const Configurator: React.FC<Props> = ({
           items={items}
           stats={stats}
           hypeTrain={hypeTrain}
+          twitchPoll={twitchPoll}
           sbConnected={sbConnected}
           tikfinityConnected={tikfinityConnected}
           isPreview

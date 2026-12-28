@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { StreamerbotClient } from '@streamerbot/client';
-import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats } from '../types';
+import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchPollState } from '../types';
 import { playNotificationSound } from '../utils/sound';
 import { speakWithSpeakerbot, disconnectSpeakerbot } from '../utils/speakerbot';
+import { loadChannelEmotes } from '../utils/emotes';
 
 const MAX_ITEMS = 50;
 const DEDUP_WINDOW_MS = 5000;
@@ -109,6 +110,8 @@ export function useChatFeed(settings: ChatSettings) {
     tiktokLikes: 0,
   });
   const [hypeTrain, setHypeTrain] = useState<HypeTrainState | null>(null);
+  const [twitchPoll, setTwitchPoll] = useState<TwitchPollState | null>(null);
+  const pollHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const demoIndex = useRef(0);
   const settingsRef = useRef(settings);
@@ -127,6 +130,7 @@ export function useChatFeed(settings: ChatSettings) {
   useEffect(() => {
     return () => {
       clearAllHideTimers();
+      if (pollHideTimerRef.current) clearTimeout(pollHideTimerRef.current);
       disconnectSpeakerbot();
     };
   }, [clearAllHideTimers]);
@@ -268,10 +272,53 @@ export function useChatFeed(settings: ChatSettings) {
         host: settings.sbHost,
         port: settings.sbPort,
         scheme: settings.sbWss ? 'wss' : 'ws',
-        onConnect: () => setSbConnected(true),
+        onConnect: () => {
+          setSbConnected(true);
+          try {
+            (client as any)?.getBroadcaster?.().then((res: any) => {
+              const id = String(res?.platforms?.twitch?.broadcastUserId || '').trim();
+              if (id) loadChannelEmotes(id);
+            }).catch(() => {});
+          } catch {
+            // ignore
+          }
+        },
         onDisconnect: () => setSbConnected(false),
       });
       sbClientRef.current = client;
+
+      const parsePollPayload = (payload: any, active: boolean) => {
+        const d = payload?.data;
+        if (!d) return;
+        if (pollHideTimerRef.current) {
+          clearTimeout(pollHideTimerRef.current);
+          pollHideTimerRef.current = null;
+        }
+        const rawChoices = Array.isArray(d.choices) ? d.choices : [];
+        const choices = rawChoices.map((c: any, idx: number) => ({
+          id: String(c?.id ?? idx),
+          title: String(c?.title ?? `Option ${idx + 1}`),
+          votes: Number(c?.totalVotes ?? c?.votes ?? 0) || 0,
+        }));
+        const totalVotes = choices.reduce((sum: number, c: { votes: number }) => sum + c.votes, 0);
+        setTwitchPoll({
+          id: String(d.id || 'poll'),
+          title: String(d.title || 'Twitch Poll'),
+          choices,
+          totalVotes,
+          active,
+        });
+        if (!active) {
+          pollHideTimerRef.current = setTimeout(() => setTwitchPoll(null), 12000);
+        }
+      };
+
+      (client as any).on('Twitch.PollCreated', (p: any) => parsePollPayload(p, true));
+      (client as any).on('Twitch.PollBegin', (p: any) => parsePollPayload(p, true));
+      (client as any).on('Twitch.PollUpdated', (p: any) => parsePollPayload(p, true));
+      (client as any).on('Twitch.PollProgress', (p: any) => parsePollPayload(p, true));
+      (client as any).on('Twitch.PollCompleted', (p: any) => parsePollPayload(p, false));
+      (client as any).on('Twitch.PollEnd', (p: any) => parsePollPayload(p, false));
 
       client.on('Twitch.ChatMessage', (payload: any) => {
         const cur = settingsRef.current;
@@ -280,6 +327,27 @@ export function useChatFeed(settings: ChatSettings) {
         if (d?.isSharedChat && !cur.showTwitchSharedChat) return;
         const msg = d?.message && typeof d.message === 'object' ? d.message : d;
         if (!msg) return;
+        const channelId = String(d?.channel?.id || msg?.channelId || d?.broadcasterId || '').trim();
+        if (channelId) loadChannelEmotes(channelId);
+        const rawEmotes = Array.isArray(msg.emotes)
+          ? msg.emotes
+          : Array.isArray(d?.emotes)
+          ? d.emotes
+          : [];
+        let emotesMap: Record<string, string> | undefined;
+        if (rawEmotes.length > 0) {
+          emotesMap = {};
+          for (const em of rawEmotes) {
+            const name = typeof em?.name === 'string' ? em.name : '';
+            const url =
+              typeof em?.imageUrl === 'string'
+                ? em.imageUrl
+                : typeof em?.id === 'string'
+                ? `https://static-cdn.jtvnw.net/emoticons/v2/${em.id}/default/dark/2.0`
+                : '';
+            if (name && url) emotesMap[name] = url;
+          }
+        }
         const text =
           typeof msg.message === 'string'
             ? msg.message
@@ -304,6 +372,7 @@ export function useChatFeed(settings: ChatSettings) {
           badges: extractTwitchBadges(msg, d),
           isFirstMessage: Boolean(msg.firstMessage || d?.firstMessage),
           pronouns: typeof d?.user?.pronouns === 'string' ? d.user.pronouns : undefined,
+          emotes: emotesMap,
           text,
         });
       });
@@ -1211,6 +1280,7 @@ export function useChatFeed(settings: ChatSettings) {
     tikfinityConnected,
     stats,
     hypeTrain,
+    twitchPoll,
     pushItem: pushForcedItem,
     sendChatMessage,
     removeItem,

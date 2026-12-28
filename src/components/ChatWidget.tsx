@@ -17,15 +17,17 @@ import {
   X,
   Megaphone,
 } from 'lucide-react';
-import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats } from '../types';
+import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, TwitchPollState } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
 import { speakWithSpeakerbot } from '../utils/speakerbot';
+import { getEmoteUrl, loadGlobalEmotes } from '../utils/emotes';
 
 interface Props {
   settings: ChatSettings;
   items: ChatItem[];
   stats: PlatformStats;
   hypeTrain?: HypeTrainState | null;
+  twitchPoll?: TwitchPollState | null;
   sbConnected?: boolean;
   tikfinityConnected?: boolean;
   isPreview?: boolean;
@@ -389,19 +391,54 @@ const TikTokEmoteImg: React.FC<{ emoteKey: string; raw: string }> = React.memo(
   }
 );
 
-function renderMessageText(text: string, platform: Platform): React.ReactNode {
-  if (platform !== 'tiktok' || !text.includes('[')) return text;
-  const parts = text.split(/(\[[a-zA-Z0-9_]+\])/g);
-  return parts.map((part, idx) => {
-    const match = part.match(/^\[([a-zA-Z0-9_]+)\]$/);
-    if (match) {
-      const key = match[1].toLowerCase();
-      if (TIKTOK_EMOJIS.has(key)) {
-        return <TikTokEmoteImg key={`${key}-${idx}`} emoteKey={key} raw={part} />;
+function renderMessageText(
+  text: string,
+  platform: Platform,
+  itemEmotes?: Record<string, string>
+): React.ReactNode {
+  if (!text) return text;
+
+  if (platform === 'tiktok' && text.includes('[')) {
+    const parts = text.split(/(\[[a-zA-Z0-9_]+\])/g);
+    return parts.map((part, idx) => {
+      const match = part.match(/^\[([a-zA-Z0-9_]+)\]$/);
+      if (match) {
+        const key = match[1].toLowerCase();
+        if (TIKTOK_EMOJIS.has(key)) {
+          return <TikTokEmoteImg key={`${key}-${idx}`} emoteKey={key} raw={part} />;
+        }
       }
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
+      return <React.Fragment key={idx}>{part}</React.Fragment>;
+    });
+  }
+
+  if (platform === 'twitch' || platform === 'kick') {
+    const tokens = text.split(/(\s+)/);
+    let hasEmote = false;
+    const nodes = tokens.map((tok, idx) => {
+      if (!tok || /^\s+$/.test(tok)) return <React.Fragment key={idx}>{tok}</React.Fragment>;
+      const url = getEmoteUrl(tok, itemEmotes);
+      if (url) {
+        hasEmote = true;
+        return (
+          <img
+            key={`${tok}-${idx}`}
+            src={url}
+            alt={tok}
+            title={tok}
+            className="chat-emote"
+            decoding="async"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
+        );
+      }
+      return <React.Fragment key={idx}>{tok}</React.Fragment>;
+    });
+    return hasEmote ? nodes : text;
+  }
+
+  return text;
 }
 
 function extractEmbedImageUrl(
@@ -794,7 +831,7 @@ const ChatItemRow: React.FC<{
                 </div>
               )}
 
-              <div className="chat-text">{renderMessageText(item.text, item.platform)}</div>
+              <div className="chat-text">{renderMessageText(item.text, item.platform, item.emotes)}</div>
               {embedImg && (
                 <img
                   src={embedImg}
@@ -950,6 +987,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
     items,
     stats,
     hypeTrain,
+    twitchPoll,
     sbConnected,
     tikfinityConnected,
     isPreview,
@@ -963,6 +1001,11 @@ export const ChatWidget: React.FC<Props> = React.memo(
     const [pinnedItem, setPinnedItem] = useState<ChatItem | null>(null);
     const [menuItem, setMenuItem] = useState<ChatItem | null>(null);
     const [replyDraft, setReplyDraft] = useState('');
+    const [dismissedPollId, setDismissedPollId] = useState<string | null>(null);
+
+    useEffect(() => {
+      loadGlobalEmotes();
+    }, []);
 
     const handleConsumeReply = useCallback(() => {
       setReplyDraft('');
@@ -1127,6 +1170,55 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 />
               </div>
             </div>
+          </div>
+        )}
+
+        {settings.showTwitch && twitchPoll && dismissedPollId !== twitchPoll.id && (
+          <div className="poll-card">
+            <div className="poll-card-header">
+              <span className="poll-card-badge">
+                <PlatformLogoImg
+                  src={PLATFORM_META.twitch.logo}
+                  label={PLATFORM_META.twitch.label}
+                  short={PLATFORM_META.twitch.short}
+                  color={PLATFORM_META.twitch.color}
+                  className="poll-logo"
+                />
+                {twitchPoll.active ? 'Poll' : 'Poll Ended'}
+              </span>
+              {!isOverlay && (
+                <button
+                  type="button"
+                  className="pinned-banner-close"
+                  title="Dismiss poll"
+                  onClick={() => setDismissedPollId(twitchPoll.id)}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+            <div className="poll-card-title">{twitchPoll.title}</div>
+            <div className="poll-choices">
+              {twitchPoll.choices.map((c) => {
+                const pct =
+                  twitchPoll.totalVotes > 0
+                    ? Math.round((c.votes / twitchPoll.totalVotes) * 100)
+                    : 0;
+                return (
+                  <div key={c.id} className="poll-choice">
+                    <div className="poll-choice-meta">
+                      <span className="poll-choice-pct">{pct}%</span>
+                      <span className="poll-choice-title">{c.title}</span>
+                      <span className="poll-choice-votes">{c.votes}</span>
+                    </div>
+                    <div className="poll-choice-track">
+                      <div className="poll-choice-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="poll-card-footer">{twitchPoll.totalVotes} votes</div>
           </div>
         )}
 

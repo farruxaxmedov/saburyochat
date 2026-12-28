@@ -256,6 +256,7 @@ export interface ChatItem {
   isFirstMessage?: boolean;
   pronouns?: string;
   fanClubTag?: string;
+  emotes?: Record<string, string>;
   timestamp: number;
 }
 
@@ -273,4 +274,18 @@ export interface HypeTrainState {
   level: number;
   progress: number;
   goal: number;
+}
+
+export interface TwitchPollChoice {
+  id: string;
+  title: string;
+  votes: number;
+}
+
+export interface TwitchPollState {
+  id: string;
+  title: string;
+  choices: TwitchPollChoice[];
+  totalVotes: number;
+  active: boolean;
 }
