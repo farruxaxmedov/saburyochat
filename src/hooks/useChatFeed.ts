@@ -1160,17 +1160,18 @@ export function useChatFeed(settings: ChatSettings) {
 
       const client = sbClientRef.current as any;
       if (client && sbConnected) {
-        finalTargets.forEach((platform) => {
-          try {
-            if (typeof client.doAction === 'function') {
-              client
-                .doAction({ name: '[Twitch][YouTube][Kick] Msgs/Cmds' }, { message: trimmed, platform })
-                .catch(() => {});
-            }
-          } catch {
-            // ignore send errors
+        try {
+          if (typeof client.doAction === 'function') {
+            client
+              .doAction(
+                { name: '[Twitch][YouTube][Kick] Msgs/Cmds' },
+                { message: trimmed, platforms: finalTargets.join(',') }
+              )
+              .catch(() => {});
           }
-        });
+        } catch {
+          // ignore send errors
+        }
       }
 
       pushItem(
