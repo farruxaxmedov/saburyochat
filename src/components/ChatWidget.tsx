@@ -456,18 +456,12 @@ const StatsBar: React.FC<{
             </div>
           ))}
           <div className="stat-pill stat-pill-combined">
-            <span className="live-dot-red" />
+            <User size={12} fill="currentColor" />
             <strong>{totalViewers.toLocaleString()}</strong>
           </div>
         </>
       ) : (
         <>
-          {statPlatforms.length > 1 && (
-            <div className="stat-pill stat-pill-total" title="Total viewers">
-              <span className="live-dot-red" />
-              <strong>{totalViewers.toLocaleString()}</strong>
-            </div>
-          )}
           {statPlatforms.map((p) => (
             <div key={p} className="stat-pill">
               <span className={`stat-icon-badge is-${p}`}>
@@ -478,7 +472,6 @@ const StatsBar: React.FC<{
                   color={PLATFORM_META[p].color}
                   className={`stat-logo stat-logo-${p}`}
                 />
-                <span className="stat-icon-live-dot" />
               </span>
               <strong>{safeCount(stats?.[p]).toLocaleString()}</strong>
               {p === 'youtube' && (
