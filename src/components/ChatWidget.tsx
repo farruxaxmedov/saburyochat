@@ -365,12 +365,14 @@ const StatsBar: React.FC<{
   combineViewers: boolean;
   stats: PlatformStats;
   showStatsFor: Record<Platform, boolean>;
-}> = React.memo(({ visiblePlatforms, combineViewers, stats, showStatsFor }) => {
+  isBottom?: boolean;
+}> = React.memo(({ visiblePlatforms, combineViewers, stats, showStatsFor, isBottom }) => {
   const statPlatforms = visiblePlatforms.filter((p) => showStatsFor[p]);
   if (statPlatforms.length === 0) return null;
+  const totalViewers = statPlatforms.reduce((sum, p) => sum + safeCount(stats?.[p]), 0);
 
   return (
-    <div className="stats-bar">
+    <div className={`stats-bar ${isBottom ? 'is-bottom' : ''}`}>
       {combineViewers ? (
         <>
           {statPlatforms.map((p) => (
@@ -392,43 +394,55 @@ const StatsBar: React.FC<{
             </div>
           ))}
           <div className="stat-pill stat-pill-combined">
-            <User size={12} fill="currentColor" />
-            <strong>{statPlatforms.reduce((sum, p) => sum + safeCount(stats?.[p]), 0)}</strong>
+            {isBottom ? <span className="live-dot-red" /> : <User size={12} fill="currentColor" />}
+            <strong>{totalViewers.toLocaleString()}</strong>
           </div>
         </>
       ) : (
-        statPlatforms.map((p) => (
-          <div
-            key={p}
-            className="stat-pill"
-            style={{
-              background: PLATFORM_META[p].pillBg,
-              color: PLATFORM_META[p].pillText,
-            }}
-          >
-            <PlatformLogoImg
-              src={PLATFORM_META[p].logo}
-              label={PLATFORM_META[p].label}
-              short={PLATFORM_META[p].short}
-              color={PLATFORM_META[p].color}
-              className={`stat-logo stat-logo-${p}`}
-            />
-            <User size={12} fill="currentColor" />
-            <strong>{safeCount(stats?.[p])}</strong>
-            {p === 'youtube' && (
-              <>
-                <ThumbsUp size={12} fill="currentColor" style={{ marginLeft: 3 }} />
-                <strong>{safeCount(stats?.youtubeLikes)}</strong>
-              </>
-            )}
-            {p === 'tiktok' && (
-              <>
-                <Heart size={12} fill="currentColor" style={{ marginLeft: 3 }} />
-                <strong>{safeCount(stats?.tiktokLikes)}</strong>
-              </>
-            )}
-          </div>
-        ))
+        <>
+          {isBottom && (
+            <div className="stat-pill stat-pill-total" title="Total viewers">
+              <span className="live-dot-red" />
+              <strong>{totalViewers.toLocaleString()}</strong>
+            </div>
+          )}
+          {statPlatforms.map((p) => (
+            <div
+              key={p}
+              className="stat-pill"
+              style={
+                isBottom
+                  ? undefined
+                  : {
+                      background: PLATFORM_META[p].pillBg,
+                      color: PLATFORM_META[p].pillText,
+                    }
+              }
+            >
+              <PlatformLogoImg
+                src={PLATFORM_META[p].logo}
+                label={PLATFORM_META[p].label}
+                short={PLATFORM_META[p].short}
+                color={PLATFORM_META[p].color}
+                className={`stat-logo stat-logo-${p}`}
+              />
+              {!isBottom && <User size={12} fill="currentColor" />}
+              <strong>{safeCount(stats?.[p]).toLocaleString()}</strong>
+              {p === 'youtube' && (
+                <>
+                  <ThumbsUp size={12} fill="currentColor" style={{ marginLeft: 3 }} />
+                  <strong>{safeCount(stats?.youtubeLikes).toLocaleString()}</strong>
+                </>
+              )}
+              {p === 'tiktok' && (
+                <>
+                  <Heart size={12} fill="currentColor" style={{ marginLeft: 3 }} />
+                  <strong>{safeCount(stats?.tiktokLikes).toLocaleString()}</strong>
+                </>
+              )}
+            </div>
+          ))}
+        </>
       )}
     </div>
   );
@@ -1038,7 +1052,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
           </div>
         )}
 
-        {settings.showStatsBar && (
+        {isOverlay && settings.showStatsBar && (
           <StatsBar
             visiblePlatforms={visiblePlatforms}
             combineViewers={settings.combineViewers}
@@ -1240,6 +1254,16 @@ export const ChatWidget: React.FC<Props> = React.memo(
             replyDraft={replyDraft}
             onConsumeReply={handleConsumeReply}
             onSendMessage={onSendMessage}
+          />
+        )}
+
+        {!isOverlay && settings.showStatsBar && (
+          <StatsBar
+            visiblePlatforms={visiblePlatforms}
+            combineViewers={settings.combineViewers}
+            stats={stats}
+            showStatsFor={showStatsFor}
+            isBottom
           />
         )}
 
