@@ -257,17 +257,20 @@ const PlatformLogoImg: React.FC<{
         className={`platform-squircle-svg ${className}`}
         aria-label={label}
       >
-        <rect width="24" height="24" rx="6.5" fill="#9146FF" />
+        <rect width="24" height="24" rx="6.5" fill="#A94BFF" />
+        {/* 3D black shadow + border matching official Twitch glitch */}
         <path
-          d="M7.2 5.4L5.6 8.2v9.9h3.4v2.1l2.2-2.1h2.7l4.3-4.3V5.4H7.2z"
+          d="M8.6 5.4L6.3 7.7v8.5h2.8v2.4l2.4-2.4h2l4.1-4.1V5.4H8.6z"
           fill="#000000"
         />
+        {/* Crisp white speech bubble */}
         <path
-          d="M7.8 6.4h9.4v6.8l-2.3 2.3h-3.1l-1.9 1.8v-1.8H7.8V6.4z"
+          d="M9.1 6.4h7.5v5.1l-1.9 1.9h-2.2l-1.3 1.3v-1.3H9.1V6.4z"
           fill="#FFFFFF"
         />
-        <rect x="10.8" y="8.6" width="1.4" height="3.8" rx="0.4" fill="#000000" />
-        <rect x="14.1" y="8.6" width="1.4" height="3.8" rx="0.4" fill="#000000" />
+        {/* Eyes */}
+        <rect x="11.7" y="8.0" width="1.1" height="3.2" fill="#000000" />
+        <rect x="14.3" y="8.0" width="1.1" height="3.2" fill="#000000" />
       </svg>
     );
   }
@@ -280,8 +283,11 @@ const PlatformLogoImg: React.FC<{
         aria-label={label}
       >
         <rect width="24" height="24" rx="6.5" fill="#FF0000" />
-        <rect x="4.6" y="7.1" width="14.8" height="9.8" rx="2.9" fill="#FFFFFF" />
-        <path d="M10.4 9.7l4.5 2.3-4.5 2.3V9.7z" fill="#FF0000" />
+        <path
+          d="M19.8 8.7c-.2-.7-.8-1.3-1.5-1.5C17 6.8 12 6.8 12 6.8s-5 0-6.3.4c-.7.2-1.3.8-1.5 1.5C3.8 10 3.8 12 3.8 12s0 2 .4 3.3c.2.7.8 1.3 1.5 1.5 1.3.4 6.3.4 6.3.4s5 0 6.3-.4c.7-.2 1.3-.8 1.5-1.5.4-1.3.4-3.3.4-3.3s0-2-.4-3.3z"
+          fill="#FFFFFF"
+        />
+        <path d="M10.4 9.6l4.2 2.4-4.2 2.4V9.6z" fill="#FF0000" />
       </svg>
     );
   }
