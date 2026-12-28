@@ -34,8 +34,8 @@ const WidgetOnlyView: React.FC<{
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
 }> = React.memo(({ settings, items, stats, hypeTrain, sbConnected, tikfinityConnected, isOverlay, sendChatMessage, removeItem }) => {
   const handleSendMessage = useCallback(
-    (text: string) => {
-      sendChatMessage(text, resolveSendPlatform(settings));
+    (text: string, target?: 'twitch' | 'youtube' | 'kick' | 'tiktok' | 'all') => {
+      sendChatMessage(text, target ?? resolveSendPlatform(settings));
     },
     [sendChatMessage, settings]
   );

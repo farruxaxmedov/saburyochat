@@ -13,6 +13,8 @@ const VALID_SKINS: readonly Skin[] = [
   'minimal',
   'bubbles',
   'cyber',
+  'retrowave',
+  'comic',
   'kimballs',
   'nutting',
   'star-wars',

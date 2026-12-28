@@ -1145,27 +1145,38 @@ export function useChatFeed(settings: ChatSettings) {
   );
 
   const sendChatMessage = useCallback(
-    (text: string, platform: Platform) => {
+    (text: string, target: Platform | 'all') => {
       const trimmed = text.trim();
       if (!trimmed) return;
 
+      const cur = settingsRef.current;
+      const targets: Platform[] =
+        target === 'all'
+          ? (['twitch', 'youtube', 'kick'] as Platform[]).filter((p) =>
+              p === 'twitch' ? cur.showTwitch : p === 'youtube' ? cur.showYouTube : cur.showKick
+            )
+          : [target];
+      const finalTargets: Platform[] = targets.length > 0 ? targets : ['twitch'];
+
       const client = sbClientRef.current as any;
       if (client && sbConnected) {
-        try {
-          if (typeof client.doAction === 'function') {
-            client
-              .doAction({ name: '[Twitch][YouTube][Kick] Msgs/Cmds' }, { message: trimmed, platform })
-              .catch(() => {});
+        finalTargets.forEach((platform) => {
+          try {
+            if (typeof client.doAction === 'function') {
+              client
+                .doAction({ name: '[Twitch][YouTube][Kick] Msgs/Cmds' }, { message: trimmed, platform })
+                .catch(() => {});
+            }
+          } catch {
+            // ignore send errors
           }
-        } catch {
-          // ignore send errors
-        }
+        });
       }
 
       pushItem(
         {
           kind: 'message',
-          platform,
+          platform: finalTargets[0],
           username: 'SaburYO',
           color: '#e2b949',
           badges: ['BROADCASTER'],

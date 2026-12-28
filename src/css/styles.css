@@ -1723,3 +1723,306 @@ details[open] .chev {
   box-shadow: -2px 0 14px rgba(255, 44, 85, 0.22), 2px 0 14px rgba(37, 244, 238, 0.20), 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
+/* Skin: Retrowave */
+.skin-retrowave .chat-card:not(.is-event) {
+  background: linear-gradient(135deg, rgba(28, 12, 48, 0.88), rgba(54, 15, 58, 0.82)) !important;
+  border: 1px solid rgba(255, 110, 199, 0.45) !important;
+  border-radius: 10px;
+  box-shadow: 0 0 16px rgba(255, 79, 179, 0.22), inset 0 1px 0 rgba(255, 196, 107, 0.28) !important;
+  backdrop-filter: blur(8px);
+}
+
+.skin-retrowave .chat-user {
+  text-shadow: 0 0 8px rgba(255, 110, 199, 0.65);
+}
+
+/* Skin: Comic */
+.skin-comic .chat-card:not(.is-event) {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 2.5px solid #111111 !important;
+  border-radius: 12px !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+  text-shadow: none !important;
+}
+
+.skin-comic .chat-card:not(.is-event) .chat-text {
+  color: #111111 !important;
+  font-weight: 700;
+}
+
+.skin-comic .chat-card:not(.is-event) .chat-time {
+  color: #4b5563 !important;
+}
+
+.skin-comic .chat-card.is-event {
+  background: #fde047 !important;
+  color: #111111 !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+}
+
+.skin-comic .chat-card.is-event .event-kind-label,
+.skin-comic .chat-card.is-event .event-user,
+.skin-comic .chat-card.is-event .event-title-text,
+.skin-comic .chat-card.is-event .event-message-text {
+  color: #111111 !important;
+  text-shadow: none !important;
+}
+
+.skin-comic .chat-card.is-event .event-pill-badge {
+  background: #111111 !important;
+  color: #fde047 !important;
+  border-color: #111111 !important;
+}
+
+/* Pinned Banner */
+.pinned-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 40px 10px 4px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(24, 24, 30, 0.94);
+  border: 1px solid rgba(226, 185, 73, 0.45);
+  border-left: 3px solid #e2b949;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+  z-index: 6;
+}
+
+.pinned-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pinned-banner-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f3d27a;
+}
+
+.pinned-banner-text {
+  font-size: 12px;
+  color: #f3f4f6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinned-banner-close {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pinned-banner-close:hover {
+  color: #ffffff;
+}
+
+/* Card Action Menu Button & Modal */
+.card-menu-btn {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.chat-card:hover .card-menu-btn {
+  opacity: 1;
+}
+
+.msg-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.msg-menu-card {
+  width: 100%;
+  max-width: 280px;
+  background: #18181d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.msg-menu-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.msg-menu-name {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-menu-platform {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.msg-menu-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 8px;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 5px;
+  display: inline-flex;
+}
+
+.msg-menu-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.msg-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.msg-menu-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #e5e7eb;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.msg-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.msg-menu-btn.is-danger {
+  color: #f87171;
+}
+
+.msg-menu-btn.is-danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+/* Platform Target Picker in Chat Input */
+.target-picker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.target-picker-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.target-picker-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.target-picker-logo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.target-picker-menu {
+  position: absolute;
+  left: 0;
+  bottom: 40px;
+  min-width: 150px;
+  background: #18181d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.target-picker-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9ca3af;
+  padding: 4px 8px;
+}
+
+.target-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.target-picker-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.target-picker-item.is-active {
+  background: rgba(226, 185, 73, 0.16);
+  color: #f3d27a;
+}
+

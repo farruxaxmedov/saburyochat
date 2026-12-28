@@ -50,7 +50,7 @@ interface Props {
   sbConnected: boolean;
   tikfinityConnected: boolean;
   pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => void;
-  sendChatMessage: (text: string, platform: Platform) => void;
+  sendChatMessage: (text: string, platform: Platform | 'all') => void;
   removeItem: (id: string) => void;
 }
 
@@ -185,8 +185,8 @@ export const Configurator: React.FC<Props> = ({
   };
 
   const handleSendMessage = useCallback(
-    (text: string) => {
-      sendChatMessage(text, resolveSendPlatform(settings));
+    (text: string, target?: Platform | 'all') => {
+      sendChatMessage(text, target ?? resolveSendPlatform(settings));
     },
     [sendChatMessage, settings]
   );
@@ -890,6 +890,8 @@ export const Configurator: React.FC<Props> = ({
                   <option value="minimal">Minimal</option>
                   <option value="bubbles">Bubbles</option>
                   <option value="cyber">Cyber</option>
+                  <option value="retrowave">Retrowave</option>
+                  <option value="comic">Comic</option>
                   <option value="kimballs">Kimballs</option>
                   <option value="nutting">Nutting</option>
                   <option value="star-wars">Star Wars</option>

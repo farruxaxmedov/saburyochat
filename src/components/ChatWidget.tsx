@@ -1,7 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { User, ThumbsUp, Heart, Trash2, Send, Gift, Users, Star, Sparkles, DollarSign } from 'lucide-react';
+import {
+  User,
+  ThumbsUp,
+  Heart,
+  Trash2,
+  Send,
+  Gift,
+  Users,
+  Star,
+  Sparkles,
+  DollarSign,
+  Pin,
+  Volume2,
+  Reply,
+  MoreHorizontal,
+  X,
+  Megaphone,
+} from 'lucide-react';
 import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats } from '../types';
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
+import { speakWithSpeakerbot } from '../utils/speakerbot';
 
 interface Props {
   settings: ChatSettings;
@@ -13,7 +31,7 @@ interface Props {
   isPreview?: boolean;
   isOverlay?: boolean;
   onDeleteItem?: (id: string) => void;
-  onSendMessage?: (text: string) => void;
+  onSendMessage?: (text: string, target?: Platform | 'all') => void;
 }
 
 const PLATFORM_META: Record<
@@ -524,6 +542,7 @@ const ChatItemRow: React.FC<{
   highlightMessages: boolean;
   lang: string;
   onDeleteItem?: (id: string) => void;
+  onOpenMenu?: (item: ChatItem) => void;
 }> = React.memo(
   ({
     item,
@@ -546,6 +565,7 @@ const ChatItemRow: React.FC<{
     highlightMessages,
     lang,
     onDeleteItem,
+    onOpenMenu,
   }) => {
     const meta = PLATFORM_META[item.platform];
     const isHighlighted =
@@ -727,6 +747,16 @@ const ChatItemRow: React.FC<{
               )}
             </div>
 
+            {onOpenMenu && (
+              <button
+                type="button"
+                className="mod-btn card-menu-btn"
+                title="Message actions"
+                onClick={() => onOpenMenu(item)}
+              >
+                <MoreHorizontal size={13} />
+              </button>
+            )}
             {chatModeration && onDeleteItem && (
               <button
                 type="button"
@@ -744,33 +774,110 @@ const ChatItemRow: React.FC<{
   }
 );
 
-const ChatInputBar: React.FC<{ lang: string; onSendMessage?: (text: string) => void }> =
-  React.memo(({ lang, onSendMessage }) => {
-    const [draft, setDraft] = useState('');
+type SendTarget = Platform | 'all';
 
-    const handleSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = draft.trim();
-      if (!trimmed) return;
-      onSendMessage?.(trimmed);
-      setDraft('');
-    };
+const ChatInputBar: React.FC<{
+  replyDraft: string;
+  onConsumeReply: () => void;
+  onSendMessage?: (text: string, target?: SendTarget) => void;
+}> = React.memo(({ replyDraft, onConsumeReply, onSendMessage }) => {
+  const [draft, setDraft] = useState('');
+  const [target, setTarget] = useState<SendTarget>('all');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-    return (
-      <form className="chat-input-bar" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          className="chat-input-field"
-          placeholder={'Send a message...'}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
-        <button type="submit" className="chat-send-btn" title={'Send'}>
-          <Send size={14} />
+  useEffect(() => {
+    if (!replyDraft) return;
+    setDraft((prev) => (prev.startsWith(replyDraft) ? prev : `${replyDraft}${prev}`));
+    onConsumeReply();
+    inputRef.current?.focus();
+  }, [replyDraft, onConsumeReply]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = draft.trim();
+    if (!trimmed) return;
+    onSendMessage?.(trimmed, target);
+    setDraft('');
+  };
+
+  const targetOptions: { id: SendTarget; label: string; color: string }[] = [
+    { id: 'all', label: 'All Chats', color: '#e2b949' },
+    { id: 'twitch', label: 'Twitch', color: '#9146ff' },
+    { id: 'youtube', label: 'YouTube', color: '#ff0033' },
+    { id: 'kick', label: 'Kick', color: '#53fc18' },
+  ];
+
+  const currentTarget = targetOptions.find((t) => t.id === target) ?? targetOptions[0];
+
+  return (
+    <form className="chat-input-bar" onSubmit={handleSubmit}>
+      <div className="target-picker-wrap">
+        <button
+          type="button"
+          className="target-picker-btn"
+          title={`Send to: ${currentTarget.label}`}
+          onClick={() => setPickerOpen((v) => !v)}
+          style={{ borderColor: currentTarget.color }}
+        >
+          {target === 'all' ? (
+            <Megaphone size={14} style={{ color: currentTarget.color }} />
+          ) : (
+            <PlatformLogoImg
+              src={PLATFORM_META[target].logo}
+              label={PLATFORM_META[target].label}
+              short={PLATFORM_META[target].short}
+              color={PLATFORM_META[target].color}
+              className="target-picker-logo"
+            />
+          )}
         </button>
-      </form>
-    );
-  });
+
+        {pickerOpen && (
+          <div className="target-picker-menu">
+            <div className="target-picker-title">Send to chat</div>
+            {targetOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`target-picker-item ${target === opt.id ? 'is-active' : ''}`}
+                onClick={() => {
+                  setTarget(opt.id);
+                  setPickerOpen(false);
+                }}
+              >
+                {opt.id === 'all' ? (
+                  <Megaphone size={14} style={{ color: opt.color }} />
+                ) : (
+                  <PlatformLogoImg
+                    src={PLATFORM_META[opt.id].logo}
+                    label={PLATFORM_META[opt.id].label}
+                    short={PLATFORM_META[opt.id].short}
+                    color={PLATFORM_META[opt.id].color}
+                    className="target-picker-logo"
+                  />
+                )}
+                <span>{opt.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <input
+        ref={inputRef}
+        type="text"
+        className="chat-input-field"
+        placeholder={`Message to ${currentTarget.label}...`}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+      />
+      <button type="submit" className="chat-send-btn" title={'Send'}>
+        <Send size={14} />
+      </button>
+    </form>
+  );
+});
 
 export const ChatWidget: React.FC<Props> = React.memo(
   ({
@@ -788,6 +895,37 @@ export const ChatWidget: React.FC<Props> = React.memo(
     const feedRef = useRef<HTMLDivElement>(null);
     const isAtBottomRef = useRef(true);
     const [hasNewMessages, setHasNewMessages] = useState(false);
+    const [pinnedItem, setPinnedItem] = useState<ChatItem | null>(null);
+    const [menuItem, setMenuItem] = useState<ChatItem | null>(null);
+    const [replyDraft, setReplyDraft] = useState('');
+
+    const handleConsumeReply = useCallback(() => {
+      setReplyDraft('');
+    }, []);
+
+    const handleSpeakSingle = useCallback(
+      (item: ChatItem) => {
+        const line = `${item.username}: ${item.text || item.eventTitle || ''}`.trim();
+        if (!line) return;
+        if (settings.showSpeakerbot) {
+          speakWithSpeakerbot(
+            { ...settings, speakerChatRead: true, speakerEventRead: true },
+            item
+          );
+          return;
+        }
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(line);
+            window.speechSynthesis.speak(utter);
+          } catch {
+            // ignore TTS errors
+          }
+        }
+      },
+      [settings]
+    );
 
     const handleFeedScroll = useCallback(() => {
       const el = feedRef.current;
@@ -927,6 +1065,27 @@ export const ChatWidget: React.FC<Props> = React.memo(
           </div>
         )}
 
+        {!isOverlay && pinnedItem && (
+          <div className="pinned-banner">
+            <div className="pinned-banner-content">
+              <span className="pinned-banner-label">
+                <Pin size={12} /> Pinned
+              </span>
+              <span className="pinned-banner-text">
+                <strong>{pinnedItem.username}:</strong> {pinnedItem.text || pinnedItem.eventTitle}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="pinned-banner-close"
+              title="Unpin message"
+              onClick={() => setPinnedItem(null)}
+            >
+              <X size={13} />
+            </button>
+          </div>
+        )}
+
         <div
           ref={feedRef}
           onScroll={handleFeedScroll}
@@ -973,6 +1132,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 highlightMessages={settings.highlightMessages}
                 lang={settings.lang}
                 onDeleteItem={onDeleteItem}
+                onOpenMenu={!isOverlay ? setMenuItem : undefined}
               />
             );
           })}
@@ -990,7 +1150,97 @@ export const ChatWidget: React.FC<Props> = React.memo(
           </button>
         )}
 
-        {settings.chatField && <ChatInputBar lang={settings.lang} onSendMessage={onSendMessage} />}
+        {!isOverlay && menuItem && (
+          <div className="msg-menu-backdrop" onClick={() => setMenuItem(null)}>
+            <div className="msg-menu-card" onClick={(e) => e.stopPropagation()}>
+              <div className="msg-menu-header">
+                <div className="msg-menu-user">
+                  <AvatarImg
+                    platform={menuItem.platform}
+                    src={menuItem.avatar}
+                    username={menuItem.username}
+                    fallbackColor={menuItem.color || PLATFORM_META[menuItem.platform].color}
+                  />
+                  <div>
+                    <div
+                      className="msg-menu-name"
+                      style={{ color: menuItem.color || PLATFORM_META[menuItem.platform].color }}
+                    >
+                      {menuItem.username}
+                    </div>
+                    <div className="msg-menu-platform">
+                      {PLATFORM_META[menuItem.platform].label}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="msg-menu-close"
+                  onClick={() => setMenuItem(null)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <div className="msg-menu-actions">
+                {settings.chatField && (
+                  <button
+                    type="button"
+                    className="msg-menu-btn"
+                    onClick={() => {
+                      setReplyDraft(`@${menuItem.username} `);
+                      setMenuItem(null);
+                    }}
+                  >
+                    <Reply size={14} /> Reply to @{menuItem.username}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="msg-menu-btn"
+                  onClick={() => {
+                    setPinnedItem((prev) => (prev?.id === menuItem.id ? null : menuItem));
+                    setMenuItem(null);
+                  }}
+                >
+                  <Pin size={14} />{' '}
+                  {pinnedItem?.id === menuItem.id ? 'Unpin message' : 'Pin message'}
+                </button>
+                <button
+                  type="button"
+                  className="msg-menu-btn"
+                  onClick={() => {
+                    handleSpeakSingle(menuItem);
+                    setMenuItem(null);
+                  }}
+                >
+                  <Volume2 size={14} /> Speak message (TTS)
+                </button>
+                {onDeleteItem && (
+                  <button
+                    type="button"
+                    className="msg-menu-btn is-danger"
+                    onClick={() => {
+                      if (pinnedItem?.id === menuItem.id) setPinnedItem(null);
+                      onDeleteItem(menuItem.id);
+                      setMenuItem(null);
+                    }}
+                  >
+                    <Trash2 size={14} /> Hide / Delete message
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {settings.chatField && (
+          <ChatInputBar
+            replyDraft={replyDraft}
+            onConsumeReply={handleConsumeReply}
+            onSendMessage={onSendMessage}
+          />
+        )}
 
         {isPreview && settings.demoMode && (
           <div className="demo-badge">
