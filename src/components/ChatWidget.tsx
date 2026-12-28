@@ -365,78 +365,63 @@ const StatsBar: React.FC<{
   combineViewers: boolean;
   stats: PlatformStats;
   showStatsFor: Record<Platform, boolean>;
-  isBottom?: boolean;
-}> = React.memo(({ visiblePlatforms, combineViewers, stats, showStatsFor, isBottom }) => {
+}> = React.memo(({ visiblePlatforms, combineViewers, stats, showStatsFor }) => {
   const statPlatforms = visiblePlatforms.filter((p) => showStatsFor[p]);
   if (statPlatforms.length === 0) return null;
   const totalViewers = statPlatforms.reduce((sum, p) => sum + safeCount(stats?.[p]), 0);
 
   return (
-    <div className={`stats-bar ${isBottom ? 'is-bottom' : ''}`}>
+    <div className="stats-bar">
       {combineViewers ? (
         <>
           {statPlatforms.map((p) => (
-            <div
-              key={p}
-              className="stat-pill stat-pill-compact"
-              style={{
-                background: PLATFORM_META[p].pillBg,
-                color: PLATFORM_META[p].pillText,
-              }}
-            >
-              <PlatformLogoImg
-                src={PLATFORM_META[p].logo}
-                label={PLATFORM_META[p].label}
-                short={PLATFORM_META[p].short}
-                color={PLATFORM_META[p].color}
-                className={`stat-logo stat-logo-${p}`}
-              />
+            <div key={p} className="stat-pill stat-pill-compact">
+              <span className={`stat-icon-badge is-${p}`}>
+                <PlatformLogoImg
+                  src={PLATFORM_META[p].logo}
+                  label={PLATFORM_META[p].label}
+                  short={PLATFORM_META[p].short}
+                  color={PLATFORM_META[p].color}
+                  className={`stat-logo stat-logo-${p}`}
+                />
+              </span>
             </div>
           ))}
           <div className="stat-pill stat-pill-combined">
-            {isBottom ? <span className="live-dot-red" /> : <User size={12} fill="currentColor" />}
+            <span className="live-dot-red" />
             <strong>{totalViewers.toLocaleString()}</strong>
           </div>
         </>
       ) : (
         <>
-          {isBottom && (
+          {statPlatforms.length > 1 && (
             <div className="stat-pill stat-pill-total" title="Total viewers">
               <span className="live-dot-red" />
               <strong>{totalViewers.toLocaleString()}</strong>
             </div>
           )}
           {statPlatforms.map((p) => (
-            <div
-              key={p}
-              className="stat-pill"
-              style={
-                isBottom
-                  ? undefined
-                  : {
-                      background: PLATFORM_META[p].pillBg,
-                      color: PLATFORM_META[p].pillText,
-                    }
-              }
-            >
-              <PlatformLogoImg
-                src={PLATFORM_META[p].logo}
-                label={PLATFORM_META[p].label}
-                short={PLATFORM_META[p].short}
-                color={PLATFORM_META[p].color}
-                className={`stat-logo stat-logo-${p}`}
-              />
-              {!isBottom && <User size={12} fill="currentColor" />}
+            <div key={p} className="stat-pill">
+              <span className={`stat-icon-badge is-${p}`}>
+                <PlatformLogoImg
+                  src={PLATFORM_META[p].logo}
+                  label={PLATFORM_META[p].label}
+                  short={PLATFORM_META[p].short}
+                  color={PLATFORM_META[p].color}
+                  className={`stat-logo stat-logo-${p}`}
+                />
+                <span className="stat-icon-live-dot" />
+              </span>
               <strong>{safeCount(stats?.[p]).toLocaleString()}</strong>
               {p === 'youtube' && (
                 <>
-                  <ThumbsUp size={12} fill="currentColor" style={{ marginLeft: 3 }} />
+                  <ThumbsUp size={11} fill="currentColor" style={{ marginLeft: 3, opacity: 0.85 }} />
                   <strong>{safeCount(stats?.youtubeLikes).toLocaleString()}</strong>
                 </>
               )}
               {p === 'tiktok' && (
                 <>
-                  <Heart size={12} fill="currentColor" style={{ marginLeft: 3 }} />
+                  <Heart size={11} fill="currentColor" style={{ marginLeft: 3, opacity: 0.85 }} />
                   <strong>{safeCount(stats?.tiktokLikes).toLocaleString()}</strong>
                 </>
               )}
@@ -838,13 +823,15 @@ const ChatInputBar: React.FC<{
           {target === 'all' ? (
             <Megaphone size={14} style={{ color: currentTarget.color }} />
           ) : (
-            <PlatformLogoImg
-              src={PLATFORM_META[target].logo}
-              label={PLATFORM_META[target].label}
-              short={PLATFORM_META[target].short}
-              color={PLATFORM_META[target].color}
-              className="target-picker-logo"
-            />
+            <span className={`stat-icon-badge is-${target}`}>
+              <PlatformLogoImg
+                src={PLATFORM_META[target].logo}
+                label={PLATFORM_META[target].label}
+                short={PLATFORM_META[target].short}
+                color={PLATFORM_META[target].color}
+                className="target-picker-logo"
+              />
+            </span>
           )}
         </button>
 
@@ -864,13 +851,15 @@ const ChatInputBar: React.FC<{
                 {opt.id === 'all' ? (
                   <Megaphone size={14} style={{ color: opt.color }} />
                 ) : (
-                  <PlatformLogoImg
-                    src={PLATFORM_META[opt.id].logo}
-                    label={PLATFORM_META[opt.id].label}
-                    short={PLATFORM_META[opt.id].short}
-                    color={PLATFORM_META[opt.id].color}
-                    className="target-picker-logo"
-                  />
+                  <span className={`stat-icon-badge is-${opt.id}`}>
+                    <PlatformLogoImg
+                      src={PLATFORM_META[opt.id].logo}
+                      label={PLATFORM_META[opt.id].label}
+                      short={PLATFORM_META[opt.id].short}
+                      color={PLATFORM_META[opt.id].color}
+                      className="target-picker-logo"
+                    />
+                  </span>
                 )}
                 <span>{opt.label}</span>
               </button>
@@ -1052,7 +1041,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
           </div>
         )}
 
-        {isOverlay && settings.showStatsBar && (
+        {settings.showStatsBar && (
           <StatsBar
             visiblePlatforms={visiblePlatforms}
             combineViewers={settings.combineViewers}
@@ -1254,16 +1243,6 @@ export const ChatWidget: React.FC<Props> = React.memo(
             replyDraft={replyDraft}
             onConsumeReply={handleConsumeReply}
             onSendMessage={onSendMessage}
-          />
-        )}
-
-        {!isOverlay && settings.showStatsBar && (
-          <StatsBar
-            visiblePlatforms={visiblePlatforms}
-            combineViewers={settings.combineViewers}
-            stats={stats}
-            showStatsFor={showStatsFor}
-            isBottom
           />
         )}
 
