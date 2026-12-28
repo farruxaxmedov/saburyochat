@@ -258,19 +258,19 @@ const PlatformLogoImg: React.FC<{
         aria-label={label}
       >
         <rect width="24" height="24" rx="6.5" fill="#A94BFF" />
-        {/* 3D black shadow + border matching official Twitch glitch */}
+        {/* Large crisp 3D black shadow + border */}
         <path
-          d="M8.6 5.4L6.3 7.7v8.5h2.8v2.4l2.4-2.4h2l4.1-4.1V5.4H8.6z"
+          d="M7.0 3.4L4.2 6.2v11.0h3.6v3.4l3.4-3.4h2.8l5.8-5.8V3.4H7.0z"
           fill="#000000"
         />
         {/* Crisp white speech bubble */}
         <path
-          d="M9.1 6.4h7.5v5.1l-1.9 1.9h-2.2l-1.3 1.3v-1.3H9.1V6.4z"
+          d="M7.8 4.8h10.5v7.0l-2.6 2.6h-3.1l-1.9 1.9v-1.9H7.8V4.8z"
           fill="#FFFFFF"
         />
-        {/* Eyes */}
-        <rect x="11.7" y="8.0" width="1.1" height="3.2" fill="#000000" />
-        <rect x="14.3" y="8.0" width="1.1" height="3.2" fill="#000000" />
+        {/* Bold eyes */}
+        <rect x="11.2" y="7.1" width="1.7" height="4.4" fill="#000000" />
+        <rect x="14.9" y="7.1" width="1.7" height="4.4" fill="#000000" />
       </svg>
     );
   }
