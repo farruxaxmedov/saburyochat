@@ -1152,25 +1152,41 @@ export function useChatFeed(settings: ChatSettings) {
       const cur = settingsRef.current;
       const targets: Platform[] =
         target === 'all'
-          ? (['twitch', 'youtube', 'kick'] as Platform[]).filter((p) =>
-              p === 'twitch' ? cur.showTwitch : p === 'youtube' ? cur.showYouTube : cur.showKick
+          ? (['twitch', 'youtube', 'kick', 'tiktok'] as Platform[]).filter((p) =>
+              p === 'twitch'
+                ? cur.showTwitch
+                : p === 'youtube'
+                ? cur.showYouTube
+                : p === 'kick'
+                ? cur.showKick
+                : cur.showTikTok
             )
           : [target];
       const finalTargets: Platform[] = targets.length > 0 ? targets : ['twitch'];
 
       const client = sbClientRef.current as any;
-      if (client && sbConnected) {
-        try {
-          if (typeof client.doAction === 'function') {
+      if (client && sbConnected && typeof client.doAction === 'function') {
+        const sbPlatforms = finalTargets.filter((p) => p !== 'tiktok');
+        if (sbPlatforms.length > 0) {
+          try {
             client
               .doAction(
                 { name: '[Twitch][YouTube][Kick] Msgs/Cmds' },
-                { message: trimmed, platforms: finalTargets.join(',') }
+                { message: trimmed, platforms: sbPlatforms.join(',') }
               )
               .catch(() => {});
+          } catch {
+            // ignore send errors
           }
-        } catch {
-          // ignore send errors
+        }
+        if (finalTargets.includes('tiktok')) {
+          try {
+            client
+              .doAction({ name: '[TikTok] Msgs' }, { ttkmessage: trimmed, message: trimmed })
+              .catch(() => {});
+          } catch {
+            // ignore send errors
+          }
         }
       }
 

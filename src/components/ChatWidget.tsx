@@ -806,6 +806,7 @@ const ChatInputBar: React.FC<{
     { id: 'twitch', label: 'Twitch', color: '#9146ff' },
     { id: 'youtube', label: 'YouTube', color: '#ff0033' },
     { id: 'kick', label: 'Kick', color: '#53fc18' },
+    { id: 'tiktok', label: 'TikTok', color: '#ff2c55' },
   ];
 
   const currentTarget = targetOptions.find((t) => t.id === target) ?? targetOptions[0];
