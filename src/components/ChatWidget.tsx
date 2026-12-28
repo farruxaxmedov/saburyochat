@@ -247,29 +247,91 @@ const PlatformLogoImg: React.FC<{
   short: string;
   color: string;
   className: string;
-}> = React.memo(({ src, label, short, color, className }) => {
-  const [failed, setFailed] = useState(false);
+}> = React.memo(({ label, short, className }) => {
+  const key = label.toLowerCase();
 
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  if (failed) {
+  if (key === 'twitch') {
     return (
-      <span className="platform-tag" style={{ background: color }}>
-        {short}
-      </span>
+      <svg
+        viewBox="0 0 24 24"
+        className={`platform-squircle-svg ${className}`}
+        aria-label={label}
+      >
+        <rect width="24" height="24" rx="6.5" fill="#9146FF" />
+        <path
+          d="M7.2 5.4L5.6 8.2v9.9h3.4v2.1l2.2-2.1h2.7l4.3-4.3V5.4H7.2z"
+          fill="#000000"
+        />
+        <path
+          d="M7.8 6.4h9.4v6.8l-2.3 2.3h-3.1l-1.9 1.8v-1.8H7.8V6.4z"
+          fill="#FFFFFF"
+        />
+        <rect x="10.8" y="8.6" width="1.4" height="3.8" rx="0.4" fill="#000000" />
+        <rect x="14.1" y="8.6" width="1.4" height="3.8" rx="0.4" fill="#000000" />
+      </svg>
+    );
+  }
+
+  if (key === 'youtube') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className={`platform-squircle-svg ${className}`}
+        aria-label={label}
+      >
+        <rect width="24" height="24" rx="6.5" fill="#FF0000" />
+        <rect x="4.6" y="7.1" width="14.8" height="9.8" rx="2.9" fill="#FFFFFF" />
+        <path d="M10.4 9.7l4.5 2.3-4.5 2.3V9.7z" fill="#FF0000" />
+      </svg>
+    );
+  }
+
+  if (key === 'kick') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className={`platform-squircle-svg ${className}`}
+        aria-label={label}
+      >
+        <rect width="24" height="24" rx="6.5" fill="#53FC18" />
+        <path
+          d="M6.5 5.8h4.2v3.8h1.5V7.7h1.5V5.8h3.8v4.2h-1.8v1.5h-1.5v1h1.5V14h1.8v4.2h-3.8v-1.9h-1.5v-1.9h-1.5v3.8H6.5V5.8z"
+          fill="#000000"
+        />
+      </svg>
+    );
+  }
+
+  if (key === 'tiktok') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className={`platform-squircle-svg ${className}`}
+        aria-label={label}
+      >
+        <rect width="24" height="24" rx="6.5" fill="#111114" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+        <path
+          d="M15.8 7.5c-.9-.6-1.5-1.5-1.7-2.6h-1.9v9.4c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2 1-2.2 2.2-2.2c.2 0 .5 0 .7.1V10c-.2 0-.5-.1-.7-.1-2.4 0-4.3 1.9-4.3 4.3s1.9 4.3 4.3 4.3 4.3-1.9 4.3-4.3V9.3c.8.6 1.8 1 2.9 1V8.3c-.5 0-1-.3-1.4-.8z"
+          fill="#25F4EE"
+          transform="translate(-0.7,-0.5)"
+        />
+        <path
+          d="M15.8 7.5c-.9-.6-1.5-1.5-1.7-2.6h-1.9v9.4c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2 1-2.2 2.2-2.2c.2 0 .5 0 .7.1V10c-.2 0-.5-.1-.7-.1-2.4 0-4.3 1.9-4.3 4.3s1.9 4.3 4.3 4.3 4.3-1.9 4.3-4.3V9.3c.8.6 1.8 1 2.9 1V8.3c-.5 0-1-.3-1.4-.8z"
+          fill="#FE2C55"
+          transform="translate(0.7,0.5)"
+        />
+        <path
+          d="M15.8 7.5c-.9-.6-1.5-1.5-1.7-2.6h-1.9v9.4c0 1.2-1 2.2-2.2 2.2s-2.2-1-2.2-2.2 1-2.2 2.2-2.2c.2 0 .5 0 .7.1V10c-.2 0-.5-.1-.7-.1-2.4 0-4.3 1.9-4.3 4.3s1.9 4.3 4.3 4.3 4.3-1.9 4.3-4.3V9.3c.8.6 1.8 1 2.9 1V8.3c-.5 0-1-.3-1.4-.8z"
+          fill="#FFFFFF"
+        />
+      </svg>
     );
   }
 
   return (
-    <img
-      src={src}
-      alt={label}
-      className={className}
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
+    <span className="platform-tag">
+      {short}
+    </span>
   );
 });
 

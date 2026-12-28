@@ -2047,40 +2047,27 @@ details[open] .chev {
   position: relative;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.stat-icon-badge.is-twitch {
-  background: #9146ff;
+.platform-squircle-svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
 }
 
-.stat-icon-badge.is-youtube {
-  background: #ff0033;
-}
-
-.stat-icon-badge.is-kick {
-  background: #53fc18;
-}
-
-.stat-icon-badge.is-tiktok {
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+.chat-platform-logo.platform-squircle-svg {
+  width: 18px;
+  height: 18px;
 }
 
 .stat-icon-badge .stat-logo,
 .stat-icon-badge .target-picker-logo {
-  width: 13px;
-  height: 13px;
-  object-fit: contain;
-}
-
-.stat-icon-badge.is-kick .stat-logo,
-.stat-icon-badge.is-kick .target-picker-logo {
-  filter: brightness(0);
+  width: 20px;
+  height: 20px;
 }
 
 .stat-icon-live-dot {
