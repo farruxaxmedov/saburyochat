@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Upload,
@@ -29,6 +29,7 @@ import {
 } from '../types';
 import { serializeSettingsToUrl, parseSettingsFromUrl } from '../utils/settingsUrl';
 import { resolveSendPlatform } from '../utils/platform';
+import { parseYouTubeEmotes, stringifyYouTubeEmotes } from '../utils/youtubeEmotes';
 import { playNotificationSound } from '../utils/sound';
 import { ChatWidget } from './ChatWidget';
 import {
@@ -51,8 +52,9 @@ interface Props {
   twitchPoll?: TwitchPollState | null;
   sbConnected: boolean;
   tikfinityConnected: boolean;
+  ownNames?: Partial<Record<Platform, string[]>>;
   pushItem: (item: Omit<ChatItem, 'id' | 'timestamp'>) => void;
-  sendChatMessage: (text: string, platform: Platform | 'all') => void;
+  sendChatMessage: (text: string, platform: Platform | 'all') => Promise<boolean>;
   removeItem: (id: string) => void;
 }
 
@@ -65,18 +67,12 @@ export const Configurator: React.FC<Props> = ({
   twitchPoll,
   sbConnected,
   tikfinityConnected,
+  ownNames,
   pushItem,
   sendChatMessage,
   removeItem,
 }) => {
-  const [ytEmotes, setYtEmotes] = useState<Array<{ code: string; url: string }>>(() => {
-    try {
-      const raw = localStorage.getItem('saburyochat_yt_emotes');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const ytEmotes = useMemo(() => parseYouTubeEmotes(settings.youtubeEmotes), [settings.youtubeEmotes]);
 
   const handleAddYtEmote = () => {
     const code = window.prompt('Emote code (e.g. :pog:):')?.trim();
@@ -87,23 +83,11 @@ export const Configurator: React.FC<Props> = ({
       alert('Please enter a valid http:// or https:// image URL.');
       return;
     }
-    const next = [...ytEmotes, { code, url }];
-    setYtEmotes(next);
-    try {
-      localStorage.setItem('saburyochat_yt_emotes', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
+    set('youtubeEmotes', stringifyYouTubeEmotes([...ytEmotes.filter((e) => e.code !== code), { code, url }]));
   };
 
   const handleRemoveYtEmote = (index: number) => {
-    const next = ytEmotes.filter((_, i) => i !== index);
-    setYtEmotes(next);
-    try {
-      localStorage.setItem('saburyochat_yt_emotes', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
+    set('youtubeEmotes', stringifyYouTubeEmotes(ytEmotes.filter((_, i) => i !== index)));
   };
   const [copied, setCopied] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -189,7 +173,7 @@ export const Configurator: React.FC<Props> = ({
 
   const handleSendMessage = useCallback(
     (text: string, target?: Platform | 'all') => {
-      sendChatMessage(text, target ?? resolveSendPlatform(settings));
+      return sendChatMessage(text, target ?? resolveSendPlatform(settings));
     },
     [sendChatMessage, settings]
   );
@@ -198,11 +182,9 @@ export const Configurator: React.FC<Props> = ({
     if (!window.confirm('Reset all settings to factory defaults?')) return;
     try {
       localStorage.removeItem('saburyochat_settings_v1');
-      localStorage.removeItem('saburyochat_yt_emotes');
     } catch {
       // ignore
     }
-    setYtEmotes([]);
     if (window.location.search) {
       window.history.replaceState({}, '', window.location.pathname);
     }
@@ -642,6 +624,19 @@ export const Configurator: React.FC<Props> = ({
                   />
                   <span className="slider" />
                 </label>
+              </div>
+
+              <div className="field-row">
+                <div className="field-info">
+                  <label className="sub-label">{'↳ Your Name'}</label>
+                  <small>{'Leave empty to use your account names from Streamer.bot.'}</small>
+                </div>
+                <input
+                  type="text"
+                  value={settings.streamerName}
+                  placeholder={Object.values(ownNames ?? {}).flat()[0] ?? 'Auto'}
+                  onChange={(e) => set('streamerName', e.target.value)}
+                />
               </div>
 
               <div className="field-row">
@@ -1764,6 +1759,7 @@ export const Configurator: React.FC<Props> = ({
           tikfinityConnected={tikfinityConnected}
           isPreview
           onDeleteItem={removeItem}
+          ownNames={ownNames}
           onSendMessage={handleSendMessage}
         />
       </main>

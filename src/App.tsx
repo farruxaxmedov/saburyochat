@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { ChatSettings, DEFAULT_SETTINGS } from './types';
 import { parseSettingsFromUrl } from './utils/settingsUrl';
 import { resolveSendPlatform } from './utils/platform';
+import { takeLegacyYouTubeEmotes } from './utils/youtubeEmotes';
 import { ChatWidget } from './components/ChatWidget';
 import { useChatFeed } from './hooks/useChatFeed';
 
@@ -31,12 +32,13 @@ const WidgetOnlyView: React.FC<{
   sbConnected: boolean;
   tikfinityConnected: boolean;
   isOverlay: boolean;
+  ownNames: ReturnType<typeof useChatFeed>['ownNames'];
   sendChatMessage: ReturnType<typeof useChatFeed>['sendChatMessage'];
   removeItem: ReturnType<typeof useChatFeed>['removeItem'];
-}> = React.memo(({ settings, items, stats, hypeTrain, twitchPoll, sbConnected, tikfinityConnected, isOverlay, sendChatMessage, removeItem }) => {
+}> = React.memo(({ settings, items, stats, hypeTrain, twitchPoll, sbConnected, tikfinityConnected, isOverlay, ownNames, sendChatMessage, removeItem }) => {
   const handleSendMessage = useCallback(
     (text: string, target?: 'twitch' | 'youtube' | 'kick' | 'tiktok' | 'all') => {
-      sendChatMessage(text, target ?? resolveSendPlatform(settings));
+      return sendChatMessage(text, target ?? resolveSendPlatform(settings));
     },
     [sendChatMessage, settings]
   );
@@ -60,6 +62,7 @@ const WidgetOnlyView: React.FC<{
       sbConnected={isOverlay ? undefined : sbConnected}
       tikfinityConnected={isOverlay ? undefined : tikfinityConnected}
       isOverlay={isOverlay}
+      ownNames={ownNames}
       onDeleteItem={isOverlay ? undefined : removeItem}
       onSendMessage={isOverlay ? undefined : handleSendMessage}
     />
@@ -99,6 +102,13 @@ export const App: React.FC = () => {
     return base;
   });
 
+  // Move emotes saved by older versions into the settings so they reach the widget URL
+  useEffect(() => {
+    if (isWidgetMode) return;
+    const legacy = takeLegacyYouTubeEmotes();
+    if (legacy) setSettings((s) => (s.youtubeEmotes ? s : { ...s, youtubeEmotes: legacy }));
+  }, [isWidgetMode]);
+
   useEffect(() => {
     if (!isWidgetMode) {
       try {
@@ -122,6 +132,7 @@ export const App: React.FC = () => {
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
         isOverlay={isOverlayMode}
+        ownNames={feed.ownNames}
         sendChatMessage={feed.sendChatMessage}
         removeItem={feed.removeItem}
       />
@@ -139,6 +150,7 @@ export const App: React.FC = () => {
         twitchPoll={feed.twitchPoll}
         sbConnected={feed.sbConnected}
         tikfinityConnected={feed.tikfinityConnected}
+        ownNames={feed.ownNames}
         pushItem={feed.pushItem}
         sendChatMessage={feed.sendChatMessage}
         removeItem={feed.removeItem}

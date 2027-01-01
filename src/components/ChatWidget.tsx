@@ -21,6 +21,7 @@ import { ChatItem, ChatSettings, HypeTrainState, Platform, PlatformStats, Twitch
 import { TIKTOK_EMOJIS } from '../constants/tiktokEmojis';
 import { speakWithSpeakerbot } from '../utils/speakerbot';
 import { getEmoteUrl, loadGlobalEmotes } from '../utils/emotes';
+import { parseYouTubeEmotes, splitByEmotes, YouTubeEmote } from '../utils/youtubeEmotes';
 
 interface Props {
   settings: ChatSettings;
@@ -33,7 +34,8 @@ interface Props {
   isPreview?: boolean;
   isOverlay?: boolean;
   onDeleteItem?: (id: string) => void;
-  onSendMessage?: (text: string, target?: Platform | 'all') => void;
+  ownNames?: Partial<Record<Platform, string[]>>;
+  onSendMessage?: (text: string, target?: Platform | 'all') => Promise<boolean>;
 }
 
 const PLATFORM_META: Record<
@@ -394,9 +396,28 @@ const TikTokEmoteImg: React.FC<{ emoteKey: string; raw: string }> = React.memo(
 function renderMessageText(
   text: string,
   platform: Platform,
-  itemEmotes?: Record<string, string>
+  itemEmotes?: Record<string, string>,
+  youtubeEmotes: YouTubeEmote[] = []
 ): React.ReactNode {
   if (!text) return text;
+
+  if (platform === 'youtube' && youtubeEmotes.length > 0) {
+    return splitByEmotes(text, youtubeEmotes).map((part, idx) =>
+      typeof part === 'string' ? (
+        <React.Fragment key={idx}>{part}</React.Fragment>
+      ) : (
+        <img
+          key={idx}
+          src={part.url}
+          alt={part.code}
+          title={part.code}
+          className="chat-emote"
+          decoding="async"
+          referrerPolicy="no-referrer"
+        />
+      )
+    );
+  }
 
   if (platform === 'tiktok' && text.includes('[')) {
     const parts = text.split(/(\[[a-zA-Z0-9_]+\])/g);
@@ -618,6 +639,14 @@ function EventKindIcon({ kind }: { kind: EventStyleMeta['icon'] }) {
   }
 }
 
+/** Whole-name match that also works for names with non-Latin letters. */
+function buildMentionPattern(names: string[]): RegExp | null {
+  const unique = Array.from(new Set(names.map((n) => n.trim()).filter(Boolean)));
+  if (unique.length === 0) return null;
+  const escaped = unique.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}_])(?:${escaped})(?![\\p{L}\\p{N}_])`, 'iu');
+}
+
 const ChatItemRow: React.FC<{
   item: ChatItem;
   isGrouped: boolean;
@@ -636,7 +665,8 @@ const ChatItemRow: React.FC<{
   imageEmbeddingFilterDomains: string;
   tiktokFanClubTag: string;
   chatModeration: boolean;
-  highlightMessages: boolean;
+  mentionPattern: RegExp | null;
+  youtubeEmotes: YouTubeEmote[];
   lang: string;
   onDeleteItem?: (id: string) => void;
   onOpenMenu?: (item: ChatItem) => void;
@@ -659,14 +689,15 @@ const ChatItemRow: React.FC<{
     imageEmbeddingFilterDomains,
     tiktokFanClubTag,
     chatModeration,
-    highlightMessages,
+    mentionPattern,
+    youtubeEmotes,
     lang,
     onDeleteItem,
     onOpenMenu,
   }) => {
     const meta = PLATFORM_META[item.platform];
     const isHighlighted =
-      highlightMessages && item.kind === 'message' && /\bsaburyo\b/i.test(item.text);
+      item.kind === 'message' && mentionPattern !== null && mentionPattern.test(item.text);
     const [paintCss, setPaintCss] = useState<string | null>(null);
 
     useEffect(() => {
@@ -831,7 +862,7 @@ const ChatItemRow: React.FC<{
                 </div>
               )}
 
-              <div className="chat-text">{renderMessageText(item.text, item.platform, item.emotes)}</div>
+              <div className="chat-text">{renderMessageText(item.text, item.platform, item.emotes, youtubeEmotes)}</div>
               {embedImg && (
                 <img
                   src={embedImg}
@@ -876,11 +907,13 @@ type SendTarget = Platform | 'all';
 const ChatInputBar: React.FC<{
   replyDraft: string;
   onConsumeReply: () => void;
-  onSendMessage?: (text: string, target?: SendTarget) => void;
+  onSendMessage?: (text: string, target?: SendTarget) => Promise<boolean>;
 }> = React.memo(({ replyDraft, onConsumeReply, onSendMessage }) => {
   const [draft, setDraft] = useState('');
   const [target, setTarget] = useState<SendTarget>('all');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -890,12 +923,21 @@ const ChatInputBar: React.FC<{
     inputRef.current?.focus();
   }, [replyDraft, onConsumeReply]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = draft.trim();
-    if (!trimmed) return;
-    onSendMessage?.(trimmed, target);
-    setDraft('');
+    if (!trimmed || sending || !onSendMessage) return;
+    setSending(true);
+    setSendFailed(false);
+    const submitted = draft;
+    const ok = await onSendMessage(trimmed, target).catch(() => false);
+    setSending(false);
+    if (ok) {
+      // Keep anything typed while the request was in flight
+      setDraft((prev) => (prev === submitted ? '' : prev));
+    } else {
+      setSendFailed(true);
+    }
   };
 
   const targetOptions: { id: SendTarget; label: string; color: string }[] = [
@@ -910,6 +952,11 @@ const ChatInputBar: React.FC<{
 
   return (
     <form className="chat-input-bar" onSubmit={handleSubmit}>
+      {sendFailed && (
+        <div className="chat-send-error" role="alert">
+          Not sent. Check that Streamer.bot is connected and its actions are imported.
+        </div>
+      )}
       <div className="target-picker-wrap">
         <button
           type="button"
@@ -972,9 +1019,12 @@ const ChatInputBar: React.FC<{
         className="chat-input-field"
         placeholder={`Message to ${currentTarget.label}...`}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          setSendFailed(false);
+        }}
       />
-      <button type="submit" className="chat-send-btn" title={'Send'}>
+      <button type="submit" className="chat-send-btn" title={'Send'} disabled={sending}>
         <Send size={14} />
       </button>
     </form>
@@ -993,6 +1043,7 @@ export const ChatWidget: React.FC<Props> = React.memo(
     isPreview,
     isOverlay,
     onDeleteItem,
+    ownNames,
     onSendMessage,
   }) => {
     const feedRef = useRef<HTMLDivElement>(null);
@@ -1006,6 +1057,18 @@ export const ChatWidget: React.FC<Props> = React.memo(
     useEffect(() => {
       loadGlobalEmotes();
     }, []);
+
+    const youtubeEmotes = useMemo(
+      () => parseYouTubeEmotes(settings.youtubeEmotes),
+      [settings.youtubeEmotes]
+    );
+    const mentionPattern = useMemo(
+      () =>
+        settings.highlightMessages
+          ? buildMentionPattern([settings.streamerName, ...Object.values(ownNames ?? {}).flat()])
+          : null,
+      [settings.highlightMessages, settings.streamerName, ownNames]
+    );
 
     const handleConsumeReply = useCallback(() => {
       setReplyDraft('');
@@ -1286,7 +1349,8 @@ export const ChatWidget: React.FC<Props> = React.memo(
                 imageEmbeddingFilterDomains={settings.imageEmbeddingFilterDomains}
                 tiktokFanClubTag={settings.tiktokFanClubTag}
                 chatModeration={settings.chatModeration}
-                highlightMessages={settings.highlightMessages}
+                mentionPattern={mentionPattern}
+                youtubeEmotes={youtubeEmotes}
                 lang={settings.lang}
                 onDeleteItem={onDeleteItem}
                 onOpenMenu={!isOverlay ? setMenuItem : undefined}
