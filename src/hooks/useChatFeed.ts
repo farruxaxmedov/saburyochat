@@ -8,6 +8,30 @@ import { loadChannelEmotes } from '../utils/emotes';
 const MAX_ITEMS = 50;
 const DEDUP_WINDOW_MS = 5000;
 const MAX_DEDUP_ENTRIES = 500;
+const ECHO_WINDOW_MS = 15000;
+
+interface PendingEcho {
+  platform: Platform;
+  text: string;
+  sentAt: number;
+}
+
+function normalizeEchoText(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+/** Display name first, then login, for each platform connected in Streamer.bot. */
+function extractOwnNames(platforms: any): Partial<Record<Platform, string[]>> {
+  const names: Partial<Record<Platform, string[]>> = {};
+  for (const p of ['twitch', 'youtube', 'kick'] as Platform[]) {
+    const info = platforms?.[p];
+    const list = [info?.broadcastUser, info?.broadcastUserName].filter(
+      (n): n is string => typeof n === 'string' && n.trim() !== ''
+    );
+    if (list.length > 0) names[p] = list;
+  }
+  return names;
+}
 
 const DEMO_SAMPLES: Omit<ChatItem, 'id' | 'timestamp'>[] = [
   {
@@ -117,6 +141,10 @@ export function useChatFeed(settings: ChatSettings) {
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const sbClientRef = useRef<StreamerbotClient | null>(null);
+  const [ownNames, setOwnNames] = useState<Partial<Record<Platform, string[]>>>({});
+  const ownNamesRef = useRef(ownNames);
+  ownNamesRef.current = ownNames;
+  const pendingEchoesRef = useRef<PendingEcho[]>([]);
 
   const hideTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const recentEventsRef = useRef<Map<string, number>>(new Map());
@@ -175,6 +203,26 @@ export function useChatFeed(settings: ChatSettings) {
     return false;
   }, []);
 
+  /** True when an incoming message is the platform's copy of one sent from the chat field. */
+  const isOwnEcho = useCallback((item: Omit<ChatItem, 'id' | 'timestamp'>): boolean => {
+    const now = Date.now();
+    pendingEchoesRef.current = pendingEchoesRef.current.filter(
+      (e) => now - e.sentAt < ECHO_WINDOW_MS
+    );
+    if (pendingEchoesRef.current.length === 0) return false;
+    const own = [settingsRef.current.streamerName, ...(ownNamesRef.current[item.platform] ?? [])]
+      .map((n) => n.trim().toLowerCase())
+      .filter(Boolean);
+    if (!own.includes(item.username.trim().toLowerCase())) return false;
+    const text = normalizeEchoText(item.text);
+    const idx = pendingEchoesRef.current.findIndex(
+      (e) => e.platform === item.platform && e.text === text
+    );
+    if (idx === -1) return false;
+    pendingEchoesRef.current.splice(idx, 1);
+    return true;
+  }, []);
+
   const pushItem = useCallback(
     (item: Omit<ChatItem, 'id' | 'timestamp'>, options?: { isDemo?: boolean; force?: boolean }) => {
       const current = settingsRef.current;
@@ -194,6 +242,7 @@ export function useChatFeed(settings: ChatSettings) {
         kick: current.showKick,
       };
       if (!force && !enabled[item.platform]) return;
+      if (!force && !isDemo && item.kind === 'message' && isOwnEcho(item)) return;
 
       if (current.ignoreCommands && item.kind === 'message' && item.text.trim().startsWith('!')) {
         return;
@@ -227,7 +276,7 @@ export function useChatFeed(settings: ChatSettings) {
         hideTimersRef.current.set(full.id, timer);
       }
     },
-    []
+    [isOwnEcho]
   );
 
   // Demo mode generator
@@ -278,6 +327,7 @@ export function useChatFeed(settings: ChatSettings) {
             (client as any)?.getBroadcaster?.().then((res: any) => {
               const id = String(res?.platforms?.twitch?.broadcastUserId || '').trim();
               if (id) loadChannelEmotes(id);
+              setOwnNames(extractOwnNames(res?.platforms));
             }).catch(() => {});
           } catch {
             // ignore
@@ -584,7 +634,7 @@ export function useChatFeed(settings: ChatSettings) {
         });
       });
 
-      (client as any).on('Twitch.HypeTrainProgress', (payload: any) => {
+      const updateHypeTrain = (payload: any) => {
         const d = payload?.data;
         setHypeTrain({
           active: true,
@@ -592,7 +642,9 @@ export function useChatFeed(settings: ChatSettings) {
           progress: Number(d?.progress ?? 0) || 0,
           goal: Math.max(1, Number(d?.goal ?? 100) || 100),
         });
-      });
+      };
+      client.on('Twitch.HypeTrainUpdate', updateHypeTrain);
+      client.on('Twitch.HypeTrainLevelUp', updateHypeTrain);
 
       (client as any).on('Twitch.HypeTrainEnd', (payload: any) => {
         const cur = settingsRef.current;
@@ -757,26 +809,32 @@ export function useChatFeed(settings: ChatSettings) {
         });
       });
 
-      (client as any).on('Kick.GiftedSubscriptions', (payload: any) => {
+      const handleKickGift = (payload: any, isMass: boolean) => {
         const cur = settingsRef.current;
+        if (isMass ? !cur.showKickMassGiftedSubs : !cur.showKickGiftedSubs) return;
         const d = payload?.data;
-        const count = d?.gifted_usernames?.length || d?.count || 1;
-        const isMass = count > 1;
-        if (isMass && !cur.showKickMassGiftedSubs) return;
-        if (!isMass && !cur.showKickGiftedSubs) return;
-        const recipients =
-          cur.showKickGiftedSubsUserTrain && Array.isArray(d?.gifted_usernames)
-            ? d.gifted_usernames.filter(Boolean).join(', ')
-            : '';
+        const rawRecipients = Array.isArray(d?.recipients)
+          ? d.recipients
+          : Array.isArray(d?.gifted_usernames)
+          ? d.gifted_usernames
+          : d?.recipient
+          ? [d.recipient]
+          : [];
+        const names: string[] = rawRecipients
+          .map((r: any) => (typeof r === 'string' ? r : r?.displayName || r?.name || r?.username))
+          .filter(Boolean);
+        const count = Number(d?.total ?? d?.count ?? d?.gifts) || names.length || 1;
         pushItem({
           kind: 'event',
           platform: 'kick',
-          username: d?.gifter_username || d?.user?.name || 'Gifter',
+          username: d?.user?.name || d?.gifter_username || 'Gifter',
           avatar: d?.user?.profileImageUrl || d?.profileImageUrl || undefined,
-          eventTitle: `gifted ${count} Kick subs`,
-          text: recipients,
+          eventTitle: isMass ? `gifted ${count} Kick subs` : 'gifted a Kick sub',
+          text: cur.showKickGiftedSubsUserTrain ? names.join(', ') : '',
         });
-      });
+      };
+      client.on('Kick.GiftSubscription', (payload: any) => handleKickGift(payload, false));
+      client.on('Kick.MassGiftSubscription', (payload: any) => handleKickGift(payload, true));
 
       (client as any).on('Kick.KicksGifted', (payload: any) => {
         const cur = settingsRef.current;
@@ -1213,10 +1271,11 @@ export function useChatFeed(settings: ChatSettings) {
     [pushItem]
   );
 
+  /** Resolves to false when Streamer.bot did not accept the message. */
   const sendChatMessage = useCallback(
-    (text: string, target: Platform | 'all') => {
+    async (text: string, target: Platform | 'all'): Promise<boolean> => {
       const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!trimmed) return false;
 
       const cur = settingsRef.current;
       const targets: Platform[] =
@@ -1233,43 +1292,53 @@ export function useChatFeed(settings: ChatSettings) {
           : [target];
       const finalTargets: Platform[] = targets.length > 0 ? targets : ['twitch'];
 
-      const client = sbClientRef.current as any;
-      if (client && sbConnected && typeof client.doAction === 'function') {
+      const client = sbClientRef.current;
+      const pending: PendingEcho[] = [];
+      if (client && sbConnected) {
+        // Registered before sending: the platform copy may arrive before the action response
+        const sentAt = Date.now();
+        finalTargets.forEach((platform) =>
+          pending.push({ platform, text: normalizeEchoText(trimmed), sentAt })
+        );
+        pendingEchoesRef.current.push(...pending);
+
+        const requests: Promise<unknown>[] = [];
         const sbPlatforms = finalTargets.filter((p) => p !== 'tiktok');
         if (sbPlatforms.length > 0) {
-          try {
-            client
-              .doAction(
-                { name: '[Twitch][YouTube][Kick] Msgs/Cmds' },
-                { message: trimmed, platforms: sbPlatforms.join(',') }
-              )
-              .catch(() => {});
-          } catch {
-            // ignore send errors
-          }
+          requests.push(
+            client.doAction(
+              { name: '[Twitch][YouTube][Kick] Msgs/Cmds' },
+              { message: trimmed, platforms: sbPlatforms.join(',') }
+            )
+          );
         }
         if (finalTargets.includes('tiktok')) {
-          try {
-            client
-              .doAction({ name: '[TikTok] Msgs' }, { ttkmessage: trimmed, message: trimmed })
-              .catch(() => {});
-          } catch {
-            // ignore send errors
-          }
+          requests.push(
+            client.doAction({ name: '[TikTok] Msgs' }, { ttkmessage: trimmed, message: trimmed })
+          );
         }
+        const results = await Promise.allSettled(requests);
+        if (!results.some((r) => r.status === 'fulfilled')) {
+          pendingEchoesRef.current = pendingEchoesRef.current.filter((e) => !pending.includes(e));
+          return false;
+        }
+      } else if (!cur.demoMode) {
+        return false;
       }
 
       pushItem(
         {
           kind: 'message',
           platform: finalTargets[0],
-          username: 'SaburYO',
+          username:
+            cur.streamerName.trim() || ownNamesRef.current[finalTargets[0]]?.[0] || 'You',
           color: '#e2b949',
           badges: ['BROADCASTER'],
           text: trimmed,
         },
         { force: true }
       );
+      return true;
     },
     [pushItem, sbConnected]
   );
@@ -1281,6 +1350,7 @@ export function useChatFeed(settings: ChatSettings) {
     stats,
     hypeTrain,
     twitchPoll,
+    ownNames,
     pushItem: pushForcedItem,
     sendChatMessage,
     removeItem,

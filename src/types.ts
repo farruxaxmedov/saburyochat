@@ -35,6 +35,7 @@ export interface ChatSettings {
   playMsgBatch: number;
   playMsgSilence: number;
   highlightMessages: boolean;
+  streamerName: string; // empty = use the account names from Streamer.bot
   groupMessages: boolean;
   showAvatars: boolean;
   ampm: boolean;
@@ -97,6 +98,7 @@ export interface ChatSettings {
   showYouTubeJewels: boolean;
   showYouTubeStatistics: boolean;
   showYouTubeEmbedImages: boolean;
+  youtubeEmotes: string; // JSON array of { code, url }
   showKick: boolean;
   showKickMessages: boolean;
   showKickFollows: boolean;
@@ -151,6 +153,7 @@ export const DEFAULT_SETTINGS: ChatSettings = {
   playMsgBatch: 1,
   playMsgSilence: 1,
   highlightMessages: true,
+  streamerName: '',
   groupMessages: false,
   showAvatars: true,
   ampm: false,
@@ -211,6 +214,7 @@ export const DEFAULT_SETTINGS: ChatSettings = {
   showYouTubeJewels: true,
   showYouTubeStatistics: true,
   showYouTubeEmbedImages: false,
+  youtubeEmotes: '',
   showKick: false,
   showKickMessages: true,
   showKickFollows: true,
